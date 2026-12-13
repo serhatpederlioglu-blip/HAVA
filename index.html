@@ -389,7 +389,7 @@ function extras(){const e=store[st.city];if(!e||!st.data)return;const ds=days(),
  if(cur.relative_humidity_2m!=null)tiles.push(['Nem','%'+r0(cur.relative_humidity_2m),cur.dew_point_2m!=null?`Çiy noktası ${r0(cur.dew_point_2m)}°`:'']);
  if(cur.pressure_msl!=null)tiles.push(['Basınç',r0(cur.pressure_msl)+' hPa',cur.pressure_msl>=1020?'Yüksek basınç, açık hava eğilimi':cur.pressure_msl<=1005?'Alçak basınç, kararsız hava':'Normal']);
  if(cur.visibility!=null)tiles.push(['Görüş mesafesi',(cur.visibility>=10000?'10+':f1(cur.visibility/1000))+' km',cur.visibility<1000?'Sis var':cur.visibility<5000?'Pus var':'Açık']);
- if(det&&det.daily)tiles.push(['Gün doğumu / batımı',`${tm(det.daily.sunrise[0])} / ${tm(det.daily.sunset[0])}`,dl!=null?`Gün ışığı ${Math.floor(dl/3600)} sa ${Math.round(dl%3600/60)} dk`:'']);
+ if(det&&det.daily)tiles.push(['Gün doğumu',tm(det.daily.sunrise[0]),`Batım ${tm(det.daily.sunset[0])}`+(dl!=null?`, gün ışığı ${Math.floor(dl/3600)} sa ${Math.round(dl%3600/60)} dk`:'')]);
  $('dg').innerHTML=tiles.map(t=>`<div class="dt2"><small>${t[0]}</small><b>${esc(t[1])}</b>${t[3]!=null?`<div class="bar2"><i style="left:${t[3]}%"></i></div>`:''}<span>${esc(t[2])}</span></div>`).join('')}
 async function xload(i,force){dload(i,force);eload(i,force);const e=store[i];if(e&&e.x&&!force&&Date.now()-(e.xat||0)<36e5){xrender(i);return}
  try{const r=await fetch(xurl(i));const d=await r.json();if(d.error||!d.daily)throw 0;if(store[i]){store[i].x=d;store[i].xat=Date.now();save()}}catch(_){}
