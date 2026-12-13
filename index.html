@@ -45,7 +45,7 @@ h2{font-size:24px;line-height:1.15;margin:36px 0 12px}
 .hi{color:var(--acc)}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--line);margin-top:10px}
 .tag.m{background:#ffe1d9;color:#7a2210}.tag.l{background:var(--acc);color:#fff}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.qaa{font-size:16px;line-height:1.5;padding:12px 14px;background:light-dark(#eef4f9,#1a2c3c);border-radius:12px;min-height:3em}.qaa small{display:block;color:var(--mute);font-size:13px;margin-top:6px}.qaf{display:flex;gap:8px;margin-top:12px}.qaf input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.qaf button{border-radius:10px}.qas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.qas button{min-height:38px;padding:4px 8px;font-size:13px;font-weight:600;border-radius:10px;background:transparent;color:var(--ink);border:1px solid var(--line)}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px;scroll-snap-type:x proximity}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;min-height:38px;padding:0 14px;border:0!important;border-radius:9px;background:transparent;color:var(--mute);font-size:15px;font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -154,6 +154,10 @@ header #sub{font-size:15px}
 <h2>Önümüzdeki günler</h2>
 <p class="note">Ayrıntı için güne dokun.</p>
 <div class="days" id="days"></div>
+<h2>Havaya Sor</h2>
+<div class="panel qa"><div class="qaa" id="qaa">Bir soru seç ya da kendin yaz.</div>
+<form class="qaf" id="qaf"><input id="qai" type="text" enterkeyhint="send" autocomplete="off" placeholder="Örneğin: Yağmur kaçta başlar?" aria-label="Sorun"><button type="submit">Sor</button></form>
+<div class="qas" id="qas"></div></div>
 <h2 id="hh2">Önümüzdeki 24 Saat</h2>
 <div class="panel hsp"><div class="hs" id="hs"></div></div>
 
@@ -361,7 +365,7 @@ function xrender(i){const box=$('xt'),e=store[i]&&store[i].x;if(!e){box.innerHTM
 function eurl(i){const c=CITIES[i];return `https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${c[1]}&longitude=${c[2]}&timezone=Europe/Istanbul&forecast_days=6&models=ecmwf_ifs025,gfs025,icon_seamless&daily=precipitation_sum`}
 async function eload(i,force){const e=store[i];if(e&&e.en&&!force&&Date.now()-(e.eat||0)<36e5)return;
  try{const r=await fetch(eurl(i));const d=await r.json();if(d.error||!d.daily)throw 0;if(store[i]){store[i].en=d;store[i].eat=Date.now();save();if(st.city===i&&st.data)render()}}catch(_){}}
-function durl(i){const c=CITIES[i];return `https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&timezone=Europe/Istanbul&forecast_days=2&current=relative_humidity_2m,pressure_msl,visibility,dew_point_2m&daily=sunrise,sunset,uv_index_max,daylight_duration`}
+function durl(i){const c=CITIES[i];return `https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&timezone=Europe/Istanbul&forecast_days=3&minutely_15=precipitation&current=relative_humidity_2m,pressure_msl,visibility,dew_point_2m&daily=sunrise,sunset,uv_index_max,daylight_duration`}
 function aurl(i){const c=CITIES[i];return `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c[1]}&longitude=${c[2]}&timezone=Europe/Istanbul&current=european_aqi,pm2_5,pm10`}
 async function dload(i,force){const e=store[i];if(e&&e.det&&!force&&Date.now()-(e.dat||0)<36e5){if(st.city===i)extras();return}
  try{const [a,b]=await Promise.all([fetch(durl(i)).then(r=>r.json()),fetch(aurl(i)).then(r=>r.json()).catch(()=>null)]);if(a.error)throw 0;if(store[i]){store[i].det=a;store[i].aq=b;store[i].dat=Date.now();save()}}catch(_){}
@@ -430,6 +434,74 @@ const ro=new ResizeObserver(draw);ro.observe($('ch'));
 let c0=LOC;try{const v=localStorage.getItem('hava.city');if(v!=null&&!isNaN(+v))c0=+v}catch(e){}
 st.city=c0;fillCities();setCity(c0);if(c0===LOC)locate();
 {
+const QS=['Yağmur kaçta başlar?','Yağmur ne zaman durur?','Yarın hava nasıl?','Ne giymeliyim?','Bu akşam hava nasıl?','Hafta sonu nasıl?'];
+$('qas').innerHTML=QS.map(q=>`<button type="button">${q}</button>`).join('');
+const nowIst=()=>new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).replace(' ','T').slice(0,16);
+const hm=t=>t.slice(11,16);
+const today=()=>st.data.daily.time[0];
+const dayWord=t=>{const d=t.slice(0,10),i=st.data.daily.time.indexOf(d);return i===0?'bugün':i===1?'yarın':i>1?dname(d).gf:''};
+// precipitation series: 15-minute where available, then hourly consensus
+function rainSeries(){const out=[],e=store[st.city],m=e&&e.det&&e.det.minutely_15;let last='';
+ if(m&&m.time){m.time.forEach((t,k)=>{const p=m.precipitation[k];if(p!=null){out.push([t,p*4,15]);last=t}})}
+ const hh=st.data.hourly,T=hh.time||[];T.forEach((t,k)=>{if(last&&t<=last)return;const p=wv(M.map(x=>{const a=hh['precipitation_'+x[0]];return a?a[k]:null}));if(p!=null)out.push([t,Math.max(0,p),60])});
+ const n=nowIst();return out.filter(x=>x[0]>=n.slice(0,14)+'00'||x[0]>n)}
+// first interval in the series that is wet, and its end
+function rainSpan(){const S=rainSeries(),n=nowIst(),wet=x=>x[1]>=0.3;
+ let i=S.findIndex(x=>x[0]<=n?false:true);const curI=Math.max(0,i-1);
+ const isNow=S.length&&S[curI][0]<=n&&wet(S[curI]);
+ let a=isNow?curI:S.findIndex((x,k)=>k>=curI&&wet(x));if(a<0)return {none:true,until:S.length?S[S.length-1][0]:null};
+ let b=a,dry=0,tot=0;for(let k=a;k<S.length;k++){if(wet(S[k])){dry=0;b=k;tot+=S[k][1]*S[k][2]/60}else{dry+=S[k][2];if(dry>=60)break}}
+ const endT=new Date(S[b][0]+':00');endT.setMinutes(endT.getMinutes()+S[b][2]);
+ const pad=x=>String(x).padStart(2,'0');const end=`${endT.getFullYear()}-${pad(endT.getMonth()+1)}-${pad(endT.getDate())}T${pad(endT.getHours())}:${pad(endT.getMinutes())}`;
+ return {now:isNow,start:S[a][0],end,tot,open:b>=S.length-1,fine:S[a][2]===15}}
+const kindWord=t=>{const d=days().find(x=>x.s===t.slice(0,10));return d&&d.sn>=0.3?'kar':'yağmur'};
+const src=x=>`<small>${x&&x.fine?'15 dakikalık kısa vadeli tahmine göre.':'Saatlik tahmine göre, yaklaşık saat.'}</small>`;
+function aRainStart(){const r=rainSpan();if(r.none)return 'Önümüzdeki iki gün içinde yağış beklenmiyor.';const w=kindWord(r.start);
+ if(r.now)return `Şu an ${w} yağıyor. ${dayWord(r.end)==='bugün'?'Saat':cap(dayWord(r.end))+' saat'} ${hm(r.end)} civarında dinmesi bekleniyor. Bu süre içinde toplam ${f1(r.tot)} mm yağış düşebilir.`+src(r);
+ return `${w==='kar'?'Karın':'Yağmurun'} ${dayWord(r.start)} saat ${hm(r.start)} civarında başlaması bekleniyor. ${r.open?'Bir süre devam edebilir.':`Saat ${hm(r.end)} civarında dinebilir.`} Toplam ${f1(r.tot)} mm bekleniyor.`+src(r)}
+function aRainStop(){const r=rainSpan();if(r.none)return 'Şu an yağış yok ve önümüzdeki iki gün içinde de beklenmiyor.';const w=kindWord(r.start);
+ if(r.now)return `${w==='kar'?'Karın':'Yağmurun'} ${dayWord(r.end)} saat ${hm(r.end)} civarında durması bekleniyor. O saate kadar toplam ${f1(r.tot)} mm daha yağabilir.`+src(r);
+ return `Şu an yağış yok. Bir sonraki ${w} ${dayWord(r.start)} saat ${hm(r.start)} civarında başlayıp ${dayWord(r.end)===dayWord(r.start)?'':dayWord(r.end)+' '}saat ${hm(r.end)} civarında durabilir.`+src(r)}
+const cap=x=>x?x.charAt(0).toLocaleUpperCase('tr-TR')+x.slice(1):x;
+function aDay(i){const d=days()[i];if(!d)return 'Bu gün için tahmin yok. Uygulama 6 günü gösteriyor.';const nm=i===0?'Bugün':i===1?'Yarın':d.gf;
+ return `${nm} ${d.wx.toLocaleLowerCase('tr-TR')}. Sıcaklık ${r0(d.tn)}° ile ${r0(d.tx)}° arasında, hissedilen en düşük ${r0(d.fn)}°. Yağış ihtimali %${d.pop}${d.p>=0.1?`, toplam ${f1(d.p)} mm`:''}. Rüzgar hamleleri ${r0(d.gu)} km/s'ye kadar çıkabilir.`}
+function aHour(h0,h1,di){const hh=st.data.hourly,T=hh.time,day=st.data.daily.time[di];const ks=T.map((t,k)=>[t,k]).filter(([t])=>t.startsWith(day)&&+t.slice(11,13)>=h0&&+t.slice(11,13)<=h1).map(x=>x[1]);if(!ks.length)return 'O saat için tahmin bulamadım.';
+ const hv=(v,k)=>wv(M.map(m=>{const a=hh[v+'_'+m[0]];return a?a[k]:null}));
+ const t=ks.map(k=>hv('temperature_2m',k)),f=ks.map(k=>hv('apparent_temperature',k)),p=ks.reduce((a,k)=>a+Math.max(0,hv('precipitation',k)||0),0),g=Math.max(...ks.map(k=>hv('wind_gusts_10m',k)||0)),cl=ks.reduce((a,k)=>a+(hv('cloud_cover',k)||0),0)/ks.length;
+ const nm=(di===0?'Bugün':di===1?'Yarın':dname(day).gf)+(h0===h1?` saat ${String(h0).padStart(2,'0')}:00`:` ${String(h0).padStart(2,'0')}:00–${String(h1+1).padStart(2,'0')}:00 arası`);
+ const sky=p>=1?'yağışlı':p>=0.2?'hafif yağışlı':cl<30?'açık':cl<70?'parçalı bulutlu':'kapalı';
+ return `${nm} hava ${sky}. Sıcaklık ${r0(Math.min(...t))===r0(Math.max(...t))?r0(t[0])+'°':r0(Math.min(...t))+'° ile '+r0(Math.max(...t))+'° arası'}, hissedilen ${r0(Math.min(...f))}°.${p>=0.1?` Toplam ${f1(p)} mm yağış bekleniyor.`:' Yağış beklenmiyor.'}${g>=40?` Rüzgar sert, hamleler ${r0(g)} km/s.`:''}`}
+function aWear(i){const d=days()[i];const f=d.fn,w=[];
+ if(f<=0)w.push('kalın mont, bere, atkı ve eldiven');else if(f<=6)w.push('kalın mont ve atkı');else if(f<=12)w.push('mont ya da kalın ceket');else if(f<=18)w.push('hafif ceket ya da hırka');else if(f<=25)w.push('ince giysiler');else w.push('ince ve açık renk giysiler');
+ if(d.pop>=50||d.p>=1)w.push('şemsiye ve su geçirmez ayakkabı');if(d.gu>=50)w.push('rüzgarlık');
+ return `${i?'Yarın':'Bugün'} hissedilen sıcaklık ${r0(d.fn)}° ile ${r0(d.fx)}° arasında. Öneri: ${w.join(', ')}.`}
+function aWeekend(){const ds=days(),we=ds.filter(d=>{const g=d.t.getDay();return g===6||g===0});if(!we.length)return 'Hafta sonu henüz 6 günlük tahminin dışında.';
+ return we.map(d=>`${d.gf}: ${d.wx.toLocaleLowerCase('tr-TR')}, ${r0(d.tn)}° / ${r0(d.tx)}°, yağış ihtimali %${d.pop}.`).join(' ')}
+function aSnow(){const ds=days().filter(d=>d.sn>=0.3);if(!ds.length)return 'Önümüzdeki 6 günde kar beklenmiyor.';return 'Kar beklenen günler: '+ds.map(d=>`${d.gf} (${f1(d.sn)} cm)`).join(', ')+'.'}
+function aWind(i){const d=days()[i];return `${i?'Yarın':'Bugün'} rüzgar ${dir8(d.dir||0)} yönünden, hamleler ${r0(d.gu)} km/s'ye kadar. ${d.gu>=70?'Fırtına seviyesinde, dikkatli ol.':d.gu>=40?'Sert esiyor.':'Normal seviyede.'}`}
+function answer(q){if(!st.data)return 'Veriler henüz yüklenmedi, birazdan tekrar dene.';
+ const s=q.toLocaleLowerCase('tr-TR');
+ let di=/yarın/.test(s)?1:/öbür gün|ertesi gün/.test(s)?2:0;
+ const gi=GUNF.findIndex(g=>s.includes(g.toLocaleLowerCase('tr-TR')));if(gi>=0){const k=days().findIndex(d=>d.t.getDay()===gi);if(k>=0)di=k}
+ const rainy=/yağmur|yağış|kar |kar$|sağanak|çisenti/.test(s);
+ if(rainy&&/dur|bit|din|kesil|geç/.test(s))return aRainStop();
+ if(rainy&&/başla|kaçta|ne zaman|gel|yağacak mı|var mı/.test(s)&&di===0)return aRainStart();
+ if(/şemsiye/.test(s)){const d=days()[di];return d.pop>=50||d.p>=1?`Evet, ${di?'yarın':'bugün'} şemsiye al. Yağış ihtimali %${d.pop}.`+(di===0?' '+aRainStart():''):`Gerek yok gibi. ${di?'Yarın':'Bugün'} yağış ihtimali %${d.pop}.`}
+ if(/\bkar\b/.test(s))return aSnow();
+ if(/giy|mont|kaban|üşü|ceket/.test(s))return aWear(Math.min(di,1));
+ if(/hafta ?sonu/.test(s))return aWeekend();
+ const hm2=s.match(/saat\s*(\d{1,2})/);if(hm2){const h=Math.min(23,+hm2[1]);return aHour(h,h,di)}
+ const parts=[[/sabah/,7,10],[/öğle/,12,14],[/akşam/,18,21],[/gece/,22,23]];for(const [re,a,b] of parts)if(re.test(s))return aHour(a,b,di);
+ if(/rüzgar|fırtına|lodos|poyraz|esiyor/.test(s))return aWind(Math.min(di,1));
+ if(rainy){const d=days()[di];return `${di===0?'Bugün':di===1?'Yarın':d.gf} yağış ihtimali %${d.pop}${d.p>=0.1?`, toplam ${f1(d.p)} mm`:''}.`+(di===0?' '+aRainStart():'')}
+ if(/nasıl|hava|derece|sıcak|soğuk/.test(s)||di)return aDay(di);
+ return 'Bunu anlayamadım. Yağmurun başlama ya da bitme saati, belli bir saatte hava, yarın, hafta sonu, kar, rüzgar ya da ne giymen gerektiğini sorabilirsin.'}
+const ask=q=>{q=(q||'').trim();if(!q)return;$('qaa').innerHTML=answer(q)};
+$('qaf').addEventListener('submit',e=>{e.preventDefault();ask($('qai').value);$('qai').blur()});
+$('qas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('qai').value='';ask(QS[[...$('qas').children].indexOf(b)])});
+window.__ask=answer;
+}
+{
 let map=null,frames=[],lays=[],cur=0,timer=null,host='';
 const rt=t=>new Date(t*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
 function showF(i){if(!lays.length)return;lays.forEach((l,j)=>l.setOpacity(j===i?.75:0));cur=i;$('rslide').value=i;$('rtime').textContent=rt(frames[i].time)+(i===frames.length-1?' (son)':'')}
@@ -456,7 +528,7 @@ $('refresh').addEventListener('click',()=>radar());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)radar()});
 }
 {
-const SEL='.tp,.chip span,.cht,.chl,.dt2 small,.dt2 span,summary,.lg,h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
+const SEL='.qaa,.qas button,.tp,.chip span,.cht,.chl,.dt2 small,.dt2 span,summary,.lg,h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
 const UNIT=/^\(?(km\/s|mm|cm|hpa|°c|%|sa$|dk$|km$)/i;
 const tc=t=>t.split(/(\s+)/).map(w=>{if(!w.trim()||UNIT.test(w))return w;return w.replace(/^([^A-Za-zÇĞİÖŞÜçğıöşü]*)([a-zçğıöşü])/,(m,p,c)=>/[\d']/.test(p)?m:p+c.toLocaleUpperCase('tr-TR')).replace(/\/([a-zçğıöşü])/g,(m,c)=>'/'+c.toLocaleUpperCase('tr-TR'))}).join('');
 let busy=false;
