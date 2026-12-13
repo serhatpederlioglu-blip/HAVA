@@ -124,7 +124,7 @@ header #sub{font-size:15px}
 .tr .cs{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
 .cv{text-align:right}.cv b{display:block;font-size:17px}.cv small{font-size:12px}.cv .ok{color:#2e9d5b}.cv .md{color:#c98a12}.cv .bd{color:var(--acc)}
 .sc{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:0 calc(4.6em + 10px) 0 calc(3.4em + 10px)}
-.tips{padding:4px 16px}.tp{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.tp:last-child{border-bottom:0}.tp .ic{width:38px;height:38px}.tp b{display:block;font-size:16px}.tp span{color:var(--mute);font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}header .chip{flex:none;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:14px;font-weight:600;min-height:36px;cursor:pointer;box-shadow:none}.chip .ic{width:24px;height:24px}header .chip.on{background:rgba(255,255,255,.3)}.cht{margin-top:8px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#eef4fa}.tips{padding:4px 16px}.tp{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.tp:last-child{border-bottom:0}.tp .ic{width:38px;height:38px}.tp b{display:block;font-size:16px}.tp span{color:var(--mute);font-size:14px}
 .dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:700px){.dg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .dt2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:112px;display:flex;flex-direction:column}
 .dt2 small{color:var(--mute);font-size:13px}.dt2 b{font-size:26px;font-weight:600;line-height:1.2;margin-top:4px}.dt2 span{font-size:14px;margin-top:auto;color:var(--mute)}
@@ -144,19 +144,18 @@ header #sub{font-size:15px}
 <div class="bar"><div class="loc"><span id="locn">İstanbul</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="city" aria-label="Konum veya şehir"></select></div><button id="refresh" class="rf" aria-label="Yenile">↻</button></div>
 <div class="hero"><div class="hr"><span id="hic"></span><div class="nt" id="nt">–</div></div><div class="nc" id="nc"></div><div class="nhl" id="nhl"></div></div>
 <div class="stats" id="nd"></div>
-<details class="wk" id="wk"><summary><small>Bu hafta</small><h1 id="head">Yükleniyor…</h1><span class="wkm">Ayrıntılar</span></summary><ul class="wkl" id="sub"></ul></details>
+<div hidden><span id="head"></span><ul id="sub"></ul></div>
+<div class="chips" id="tips"></div><div class="cht" id="cht" hidden></div>
 <div class="kpi" id="kpi" hidden></div>
 <small id="stamp" class="stp"></small>
 </div></header>
 
 <main class="w">
-<h2>Günün önerileri</h2>
-<div class="panel tips" id="tips"></div>
-<h2 id="hh2">Önümüzdeki 24 Saat</h2>
-<div class="panel hsp"><div class="hs" id="hs"></div></div>
 <h2>Önümüzdeki günler</h2>
 <p class="note">Ayrıntı için güne dokun.</p>
 <div class="days" id="days"></div>
+<h2 id="hh2">Önümüzdeki 24 Saat</h2>
+<div class="panel hsp"><div class="hs" id="hs"></div></div>
 
 
 
@@ -380,7 +379,8 @@ function extras(){const e=store[st.city];if(!e||!st.data)return;const ds=days(),
  if(d0.tx>=30)T.push(['sun','Bol su iç',`Sıcaklık ${r0(d0.tx)}°'ye çıkıyor. Öğle saatlerinde güneşten uzak dur.`]);
  if(aqi!=null&&aqi>60)T.push(['cloud','Hava kalitesi düşük',`Avrupa hava kalitesi indeksi ${r0(aqi)}. Dışarıda uzun süre spor yapmaktan kaçın.`]);
  if(!T.length)T.push(['sun','Hava sakin','Dışarıdaki planlar için uygun bir gün görünüyor.']);
- $('tips').innerHTML=T.map(t=>`<div class="tp">${icon(t[0])}<div><b>${esc(t[1])}</b><span>${esc(t[2])}</span></div></div>`).join('');
+ $('tips').innerHTML=T.map((t,i)=>`<button class="chip" data-i="${i}">${icon(t[0])}<span>${esc(t[1])}</span></button>`).join('');$('cht').hidden=true;
+ $('tips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=b.classList.contains('on');$('tips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));const c=$('cht');if(on){c.hidden=true;return}b.classList.add('on');c.textContent=T[+b.dataset.i][2];c.hidden=false};
  const lvl=(v,arr)=>arr.find(a=>v<=a[0])[1];
  const tm=x=>x?x.slice(11,16):'–';const cur=det&&det.current||{};const dl=det&&det.daily?det.daily.daylight_duration[0]:null;
  const tiles=[];
@@ -452,7 +452,7 @@ $('refresh').addEventListener('click',()=>radar());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)radar()});
 }
 {
-const SEL='.tp,.dt2 small,.dt2 span,summary,.lg,h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
+const SEL='.tp,.chip span,.cht,.dt2 small,.dt2 span,summary,.lg,h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
 const UNIT=/^\(?(km\/s|mm|cm|hpa|°c|%|sa$|dk$|km$)/i;
 const tc=t=>t.split(/(\s+)/).map(w=>{if(!w.trim()||UNIT.test(w))return w;return w.replace(/^([^A-Za-zÇĞİÖŞÜçğıöşü]*)([a-zçğıöşü])/,(m,p,c)=>/[\d']/.test(p)?m:p+c.toLocaleUpperCase('tr-TR')).replace(/\/([a-zçğıöşü])/g,(m,c)=>'/'+c.toLocaleUpperCase('tr-TR'))}).join('');
 let busy=false;
