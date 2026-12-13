@@ -156,7 +156,7 @@ header #sub{font-size:15px}
 <div class="days" id="days"></div>
 <h2>Havaya Sor</h2>
 <div class="panel qa"><div class="qaa" id="qaa">Bir soru seç ya da kendin yaz.</div>
-<form class="qaf" id="qaf"><input id="qai" type="text" enterkeyhint="send" autocomplete="off" placeholder="Örneğin: Yağmur Kaçta Başlar?" aria-label="Sorun"><button type="submit">Sor</button></form>
+<form class="qaf" id="qaf"><input id="qai" type="text" enterkeyhint="send" autocomplete="off" placeholder="Örneğin: Kadıköy'de Yarın Sabah Yağmur Var Mı?" aria-label="Sorun"><button type="submit">Sor</button></form>
 <div class="qas" id="qas"></div></div>
 <h2 id="hh2">Önümüzdeki 24 Saat</h2>
 <div class="panel hsp"><div class="hs" id="hs"></div></div>
@@ -434,7 +434,7 @@ const ro=new ResizeObserver(draw);ro.observe($('ch'));
 let c0=LOC;try{const v=localStorage.getItem('hava.city');if(v!=null&&!isNaN(+v))c0=+v}catch(e){}
 st.city=c0;fillCities();setCity(c0);if(c0===LOC)locate();
 {
-const QS=['Yağmur kaçta başlar?','Yağmur ne zaman durur?','Yarın hava nasıl?','Ne giymeliyim?','Bu akşam hava nasıl?','Hafta sonu nasıl?'];
+const QS=['Yağmur kaçta başlar?','Yağmur ne zaman durur?','Yarın hava nasıl?','Ne giymeliyim?','Bu akşam hava nasıl?','Hafta sonu nasıl?','Kadıköy\'de yarın sabah yağmur var mı?','Beşiktaş\'ta akşam hava nasıl?'];
 $('qas').innerHTML=QS.map(q=>`<button type="button">${q}</button>`).join('');
 const nowIst=()=>new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).replace(' ','T').slice(0,16);
 const hm=t=>t.slice(11,16);
@@ -527,11 +527,27 @@ function answer(q){if(!st.data)return 'Veriler henüz yüklenmedi, birazdan tekr
  if(/rüzgar|fırtına|lodos|poyraz|esiyor/.test(s))return aWind(Math.min(di,1));
  if(rainy){const d=days()[di];return `${di===0?'Bugün':di===1?'Yarın':d.gf} yağış ihtimali %${d.pop}${d.p>=0.1?`, toplam ${f1(d.p)} mm`:''}.`+(di===0?' '+aRainStart():'')}
  if(/nasıl|hava|derece|sıcak|soğuk/.test(s)||di)return aDay(di);
- return 'Bunu anlayamadım. Yağmurun başlama ya da bitme saati, belli bir saatte hava, yarın, hafta sonu, kar, rüzgar ya da ne giymen gerektiğini sorabilirsin.'}
-const ask=q=>{q=(q||'').trim();if(!q)return;$('qaa').innerHTML=answer(q)};
+ return 'Bunu anlayamadım. Yağmurun başlama ya da bitme saati, belli bir saatte hava, yarın, hafta sonu, kar, rüzgar ya da ne giymen gerektiğini sorabilirsin. Soruna İstanbul ilçesi de ekleyebilirsin.'}
+const ILCE='Adalar 40.876 29.091|Arnavutköy 41.185 28.740|Ataşehir 40.983 29.127|Avcılar 40.979 28.721|Bağcılar 41.039 28.856|Bahçelievler 41.000 28.862|Bakırköy 40.980 28.873|Başakşehir 41.093 28.802|Bayrampaşa 41.046 28.912|Beşiktaş 41.043 29.007|Beykoz 41.134 29.092|Beylikdüzü 40.982 28.640|Beyoğlu 41.037 28.977|Büyükçekmece 41.021 28.585|Çatalca 41.143 28.461|Çekmeköy 41.035 29.177|Esenler 41.043 28.876|Esenyurt 41.029 28.673|Eyüpsultan 41.048 28.934|Eyüp 41.048 28.934|Fatih 41.019 28.940|Gaziosmanpaşa 41.064 28.912|Güngören 41.022 28.873|Kadıköy 40.991 29.027|Kağıthane 41.081 28.973|Kartal 40.889 29.190|Küçükçekmece 41.000 28.780|Maltepe 40.935 29.155|Pendik 40.877 29.235|Sancaktepe 41.003 29.231|Sarıyer 41.167 29.050|Silivri 41.074 28.247|Sultanbeyli 40.968 29.262|Sultangazi 41.106 28.867|Şile 41.176 29.613|Şişli 41.060 28.987|Tuzla 40.816 29.300|Ümraniye 41.016 29.124|Üsküdar 41.023 29.015|Zeytinburnu 40.994 28.904'.split('|').map(x=>{const [n,a,b]=x.split(' ');return [n,+a,+b]});
+const fold=x=>x.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâî]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i'}[c]));
+const findIlce=q=>{const f=' '+fold(q).replace(/[^a-z0-9]+/g,' ')+' ';let best=null;for(const c of ILCE){const k=fold(c[0]);if(new RegExp('\\s'+k+'(\\s|da|de|ta|te|in|un|ın|ün|nin|nun|e|a|ye|ya)?').test(f)&&(!best||k.length>fold(best[0]).length))best=c}return best};
+const QC={};
+const at=(u,c)=>u.replace(/latitude=[^&]+&longitude=[^&]+/,`latitude=${c[1]}&longitude=${c[2]}`);
+async function ilceData(c){const k=c[0],e=QC[k];if(e&&Date.now()-e.at<36e5)return e;
+ const [d,det]=await Promise.all([fetch(at(url(0),c)).then(r=>r.json()),fetch(at(durl(0),c)).then(r=>r.json()).catch(()=>null)]);if(d.error)throw 0;norm(d);
+ return QC[k]={at:Date.now(),d,det}}
+let qn=0;
+const ask=async q=>{q=(q||'').trim();if(!q)return;const my=++qn;const il=findIlce(q);
+ if(!il){$('qaa').innerHTML=answer(q);return}
+ $('qaa').textContent=il[0]+' için veriler alınıyor…';
+ let e;try{e=await ilceData(il)}catch(_){if(my===qn)$('qaa').textContent=il[0]+' için veri alınamadı, internet bağlantını kontrol et.';return}
+ if(my!==qn)return;
+ const K='q:'+il[0],sc=st.city,sd=st.data,sday=st.day;let out;
+ try{store[K]={d:e.d,det:e.det};st.city=K;st.data=e.d;out=answer(q)}finally{delete store[K];st.city=sc;st.data=sd;st.day=sday}
+ $('qaa').innerHTML=`<b>${esc(il[0])}:</b> `+out};
 $('qaf').addEventListener('submit',e=>{e.preventDefault();ask($('qai').value);$('qai').blur()});
 $('qas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('qai').value='';ask(QS[[...$('qas').children].indexOf(b)])});
-window.__ask=answer;
+window.__ask=answer;window.__askI=async q=>{await ask(q);return $('qaa').innerHTML};
 }
 {
 let map=null,frames=[],lays=[],cur=0,timer=null,host='';
