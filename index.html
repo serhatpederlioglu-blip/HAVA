@@ -446,14 +446,20 @@ function rainSeries(){const out=[],e=store[st.city],m=e&&e.det&&e.det.minutely_1
  const hh=st.data.hourly,T=hh.time||[];T.forEach((t,k)=>{if(last&&t<=last)return;const p=wv(M.map(x=>{const a=hh['precipitation_'+x[0]];return a?a[k]:null}));if(p!=null)out.push([t,Math.max(0,p),60])});
  const n=nowIst();return out.filter(x=>x[0]>=n.slice(0,14)+'00'||x[0]>n)}
 // first interval in the series that is wet, and its end
-function rainSpan(){const S=rainSeries(),n=nowIst(),wet=x=>x[1]>=0.3;
+function rainSpan(day){const S=rainSeries(),n=nowIst(),wet=x=>x[1]>=0.3;
  let i=S.findIndex(x=>x[0]<=n?false:true);const curI=Math.max(0,i-1);
  const isNow=S.length&&S[curI][0]<=n&&wet(S[curI]);
- let a=isNow?curI:S.findIndex((x,k)=>k>=curI&&wet(x));if(a<0)return {none:true,until:S.length?S[S.length-1][0]:null};
+ let a=day?S.findIndex(x=>x[0].startsWith(day)&&wet(x)):isNow?curI:S.findIndex((x,k)=>k>=curI&&wet(x));if(a<0)return {none:true,day};
+ const cont=day&&a>0&&wet(S[a-1])&&S[a][0].endsWith('00:00');
  let b=a,dry=0,tot=0;for(let k=a;k<S.length;k++){if(wet(S[k])){dry=0;b=k;tot+=S[k][1]*S[k][2]/60}else{dry+=S[k][2];if(dry>=60)break}}
  const endT=new Date(S[b][0]+':00');endT.setMinutes(endT.getMinutes()+S[b][2]);
  const pad=x=>String(x).padStart(2,'0');const end=`${endT.getFullYear()}-${pad(endT.getMonth()+1)}-${pad(endT.getDate())}T${pad(endT.getHours())}:${pad(endT.getMinutes())}`;
- return {now:isNow,start:S[a][0],end,tot,open:b>=S.length-1,fine:S[a][2]===15}}
+ return {now:!day&&isNow,cont,start:S[a][0],end,tot,open:b>=S.length-1,fine:S[a][2]===15}}
+const dayLbl=i=>{const d=days()[i];return i===1?`yarın (${d.gf})`:d.gf};
+function aRainDay(i,stop){const day=st.data.daily.time[i];if(!day)return 'Bu gün için tahmin yok.';const r=rainSpan(day),L=dayLbl(i);if(r.none)return `${cap(L)} yağış beklenmiyor.`;const w=kindWord(r.start);
+ const st0=r.cont?`${cap(L)} gün yağışlı başlıyor, önceki geceden süren ${w}`:`${cap(L)} ${w} saat ${hm(r.start)} civarında başlıyor`;
+ const en=r.open?'bir süre devam edebilir':`${r.end.slice(0,10)===day?'':cap(dayWord(r.end))+' '}saat ${hm(r.end)} civarında dinebilir`;
+ return `${st0}, ${en}. Toplam ${f1(r.tot)} mm bekleniyor.`+src(r)}
 const kindWord=t=>{const d=days().find(x=>x.s===t.slice(0,10));return d&&d.sn>=0.3?'kar':'yağmur'};
 const src=x=>`<small>${x&&x.fine?'15 dakikalık kısa vadeli tahmine göre.':'Saatlik tahmine göre, yaklaşık saat.'}</small>`;
 function aRainStart(){const r=rainSpan();if(r.none)return 'Önümüzdeki iki gün içinde yağış beklenmiyor.';const w=kindWord(r.start);
@@ -485,6 +491,7 @@ function answer(q){if(!st.data)return 'Veriler henüz yüklenmedi, birazdan tekr
  const gi=GUNF.findIndex(g=>s.includes(g.toLocaleLowerCase('tr-TR')));if(gi>=0){const k=days().findIndex(d=>d.t.getDay()===gi);if(k>=0)di=k}
  if(/(^|\s)kar(\s|$|ı|l)/.test(s))return aSnow();
  const rainy=/yağmur|yağış|sağanak|çisenti/.test(s);
+ if(rainy&&di>0&&/dur|bit|din|kesil|geç|başla|kaçta|ne zaman|saat|gel|yağacak mı|var mı/.test(s))return aRainDay(di);
  if(rainy&&/dur|bit|din|kesil|geç/.test(s))return aRainStop();
  if(rainy&&/başla|kaçta|ne zaman|gel|yağacak mı|var mı/.test(s)&&di===0)return aRainStart();
  if(/şemsiye/.test(s)){const d=days()[di];return d.pop>=50||d.p>=1?`Evet, ${di?'yarın':'bugün'} şemsiye al. Yağış ihtimali %${d.pop}.`+(di===0?' '+aRainStart():''):`Gerek yok gibi. ${di?'Yarın':'Bugün'} yağış ihtimali %${d.pop}.`}
