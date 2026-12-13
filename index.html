@@ -212,11 +212,11 @@ function days(){const D=st.data.daily;return D.time.map((s,i)=>{
  const wet=pa.filter(v=>v>=0.5).length;let pop=Math.round(wet/pa.filter(v=>v!=null).length*100),pe=false;{const ep=epop(s);if(ep!=null){pop=ep;pe=true}}
  const cl=wv(dall('cloud_cover_mean',i)),pr=wv(dall('pressure_msl_mean',i)),dir=cmean(dall('wind_direction_10m_dominant',i));
  let wx=cl==null?'':cl<30?'Açık':cl<70?'Parçalı bulutlu':'Kapalı';
- if(sn>0.2)wx='Kar yağışı';else if(sn>0)wx='Karla karışık yağış';else if(p>=5)wx='Yağmurlu';else if(p>=0.5||wet>=2)wx=(cl>=70?'Kapalı, ':'')+'hafif yağmur/çisenti';
+ if(sn>=1)wx='Kar yağışı';else if(sn>=0.3)wx='Karla karışık yağış';else if(p>=5)wx='Yağmurlu';else if(p>=0.5||wet>=2)wx=(cl>=70?'Kapalı, ':'')+'hafif yağmur/çisenti';
  if(gu>=40)wx+=', rüzgarlı';if(tn!=null&&tn<=1&&p<0.5)wx+=', ayaz';
  const pmin=Math.min(...pa.filter(v=>v!=null)),pmax=Math.max(...pa.filter(v=>v!=null));
  let sc=0;if(spread(dall('temperature_2m_max',i))>=3)sc++;if(spread(dall('temperature_2m_min',i))>=3)sc++;if(pmax>=1&&pmax>2*Math.max(pmin,0.3))sc++;if(spread(ga)>=20)sc++;if(i>=4)sc++;
- const kind=sn>0?'snow':p>=5?'rain':(p>=0.5||wet>=2)?'drizzle':cl==null||cl<30?'sun':cl<70?'partly':'cloud';
+ const kind=sn>=0.3?'snow':p>=5?'rain':(p>=0.5||wet>=2)?'drizzle':cl==null||cl<30?'sun':cl<70?'partly':'cloud';
  const conf=sc===0?'Yüksek':sc===1?'Orta-yüksek':sc===2?'Orta':'Düşük';
  return {s,i,...dname(s),kind,pe,wet,pop,tx,tn,fx,fn,p,pmin,pmax,sn,gu,gmin:Math.min(...ga.filter(v=>v!=null)),gmax:Math.max(...ga.filter(v=>v!=null)),w,cl,pr,dir,wx,conf}})}
 
@@ -224,14 +224,14 @@ function render(){
  const c=CITIES[st.city][0],ds=days();
  $('stamp').textContent=(st.note?st.note+' ':'')+'Son güncelleme: '+new Date(store[st.city].at).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'});
  const wet=ds.reduce((a,b)=>b.p>a.p?b:a),wind=ds.reduce((a,b)=>b.gu>a.gu?b:a),cold=ds.reduce((a,b)=>b.tn<a.tn?b:a),warm=ds.reduce((a,b)=>b.tx>a.tx?b:a);
- const snow=ds.some(d=>d.sn>0);
+ const snow=ds.some(d=>d.sn>=0.3);
  const parts=[];if(wet.p>=0.5)parts.push(`${wet.g} günü yağışlı`);if(wind.gu>=35)parts.push(`${wind.g} rüzgarlı (hamle ~${r0(wind.gu)} km/s)`);parts.push(snow?'kar ihtimali var':'kar beklenmiyor');
  $('head').textContent=`Bu hafta: ${parts.join(', ')}.`;$('hic').innerHTML=icon(ds[0].kind,'ic b');
  {const hh=st.data.hourly,T=hh.time||[],nowS=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).slice(0,13).replace(' ','T');let k=T.findIndex(t=>t.startsWith(nowS));
   const hv=(v,kk)=>k<0?null:wv(M.map(m=>{const a=hh[v+'_'+m[0]];return a?a[kk]:null}));
   const t0=hv('temperature_2m',k),f0=hv('apparent_temperature',k),d0=ds[0];
   $('nt').textContent=t0==null?r0(d0.tx)+'°':r0(t0)+'°';
-  $('nc').textContent=`${c} · bugün ${d0.wx.toLocaleLowerCase('tr-TR')}`;
+  $('nc').textContent=`${c.replace('📍 ','')} · bugün ${d0.wx.toLocaleLowerCase('tr-TR')}`;
   $('nd').innerHTML=[f0!=null?`Hissedilen ${r0(f0)}°`:'',`En yüksek ${r0(d0.tx)}° · en düşük ${r0(d0.tn)}°`,`Yağış ihtimali %${d0.pop}`,`Hamle ${r0(d0.gu)} km/s`].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   const G={sun:['#1767b5','#3f9be0'],partly:['#215d8f','#4b88b8'],cloud:['#2f4558','#5a7488'],drizzle:['#2b3f52','#4d6579'],rain:['#22313f','#43596d'],snow:['#3f5f7d','#8aa6bf']}[d0.kind]||['#173a57','#2f6c99'];
   const hd=document.querySelector('header');hd.style.setProperty('--h1',G[0]);hd.style.setProperty('--h2',G[1]);
