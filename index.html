@@ -222,7 +222,7 @@ function days(){const D=st.data.daily;return D.time.map((s,i)=>{
 
 function render(){
  const c=CITIES[st.city][0],ds=days();
- $('stamp').textContent='Son güncelleme: '+new Date(store[st.city].at).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'});
+ $('stamp').textContent=(st.note?st.note+' ':'')+'Son güncelleme: '+new Date(store[st.city].at).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'});
  const wet=ds.reduce((a,b)=>b.p>a.p?b:a),wind=ds.reduce((a,b)=>b.gu>a.gu?b:a),cold=ds.reduce((a,b)=>b.tn<a.tn?b:a),warm=ds.reduce((a,b)=>b.tx>a.tx?b:a);
  const snow=ds.some(d=>d.sn>0);
  const parts=[];if(wet.p>=0.5)parts.push(`${wet.g} günü yağışlı`);if(wind.gu>=35)parts.push(`${wind.g} rüzgarlı (hamle ~${r0(wind.gu)} km/s)`);parts.push(snow?'kar ihtimali var':'kar beklenmiyor');
@@ -309,13 +309,13 @@ const km=(a,b)=>Math.hypot((a[1]-b[1])*111,(a[2]-b[2])*85);
 function locate(){
  if(!navigator.geolocation){$('stamp').textContent='Bu cihaz konum vermiyor, İstanbul gösteriliyor.';setCity(0);$('city').value=0;return}
  if(!store[LOC])empty('Konumun bulunuyor…');
- navigator.geolocation.getCurrentPosition(async p=>{
+ navigator.geolocation.getCurrentPosition(async p=>{st.note='';
   const old=CITIES[LOC],nu=[old[0],+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)];const moved=km(old,nu)>3||!store[LOC];
   CITIES[LOC]=nu;
   if(moved){try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${nu[1]}&longitude=${nu[2]}&localityLanguage=tr`);const g=await r.json();const n=g.locality||g.city||g.principalSubdivision;if(n)CITIES[LOC][0]='📍 '+n}catch(_){}}
   try{localStorage.setItem('hava.loc',JSON.stringify(CITIES[LOC]))}catch(_){}
   fillCities();if(st.city===LOC){setCity(LOC,moved);radarGo()}
- },()=>{if(st.city===LOC){$('city').value=0;setCity(0);radarGo();setTimeout(()=>{$('stamp').textContent='Konum izni verilmedi, İstanbul gösteriliyor. İzni telefon ayarlarından açabilirsin.'},300)}},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})}
+ },()=>{if(st.city===LOC){$('city').value=0;setCity(0);radarGo();st.note='Konum izni verilmedi, İstanbul gösteriliyor. Konum iznini telefon ayarlarından açabilirsin.';render()}},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})}
 const radarGo=()=>{try{window.__radar&&window.__radar()}catch(_){}};
 $('city').addEventListener('change',e=>{const v=+e.target.value;try{localStorage.setItem('hava.city',v)}catch(_){}if(v===LOC){st.city=LOC;setCity(LOC);locate()}else setCity(v)});
 $('refresh').addEventListener('click',()=>setCity(st.city,true));
