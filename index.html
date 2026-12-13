@@ -159,7 +159,8 @@ header #sub{font-size:15px}
 
 <script>
 {
-const CITIES=[['İstanbul',41.01,28.98],['Ankara',39.93,32.86],['İzmir',38.42,27.14],['Bursa',40.19,29.06],['Antalya',36.89,30.71],['Trabzon',41.0,39.72],['Eskişehir',39.78,30.52],['Erzurum',39.9,41.27]];
+const CITIES=[['İstanbul',41.01,28.98],['Ankara',39.93,32.86],['İzmir',38.42,27.14],['Bursa',40.19,29.06],['Antalya',36.89,30.71],['Trabzon',41.0,39.72],['Eskişehir',39.78,30.52],['Erzurum',39.9,41.27],['📍 Konumum',41.01,28.98]];const LOC=8;
+try{const l=JSON.parse(localStorage.getItem('hava.loc')||'null');if(l)CITIES[LOC]=l}catch(_){}
 const M=[['ecmwf_ifs025','ECMWF'],['gfs_seamless','GFS'],['icon_seamless','ICON']];
 const HV='temperature_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,pressure_msl';
 const DV='weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,cloud_cover_mean,pressure_msl_mean,relative_humidity_2m_mean';
@@ -303,16 +304,28 @@ async function setCity(i,force){st.city=i;const e=store[i];
  try{const r=await fetch(url(i));const d=await r.json();if(d.error)throw new Error(d.reason);norm(d);store[i]={at:Date.now(),d};save();if(st.city===i)show(i)}
  catch(err){if(!store[i])empty('Veri alınamadı');else $('stamp').textContent+=' (güncellenemedi, çevrimdışı olabilir)'}
  finally{$('refresh').textContent='Yenile';xload(i,force)}}
-$('city').innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
-$('city').addEventListener('change',e=>{setCity(+e.target.value);try{localStorage.setItem('hava.city',e.target.value)}catch(_){}} );
+const fillCities=()=>{$('city').innerHTML=[LOC,...CITIES.keys()].filter((v,k,a)=>a.indexOf(v)===k).map(i=>`<option value="${i}">${esc(CITIES[i][0])}</option>`).join('');$('city').value=st.city};
+const km=(a,b)=>Math.hypot((a[1]-b[1])*111,(a[2]-b[2])*85);
+function locate(){
+ if(!navigator.geolocation){$('stamp').textContent='Bu cihaz konum vermiyor, İstanbul gösteriliyor.';setCity(0);$('city').value=0;return}
+ if(!store[LOC])empty('Konumun bulunuyor…');
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const old=CITIES[LOC],nu=[old[0],+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)];const moved=km(old,nu)>3||!store[LOC];
+  CITIES[LOC]=nu;
+  if(moved){try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${nu[1]}&longitude=${nu[2]}&localityLanguage=tr`);const g=await r.json();const n=g.locality||g.city||g.principalSubdivision;if(n)CITIES[LOC][0]='📍 '+n}catch(_){}}
+  try{localStorage.setItem('hava.loc',JSON.stringify(CITIES[LOC]))}catch(_){}
+  fillCities();if(st.city===LOC){setCity(LOC,moved);radarGo()}
+ },()=>{if(st.city===LOC){$('city').value=0;setCity(0);radarGo();setTimeout(()=>{$('stamp').textContent='Konum izni verilmedi, İstanbul gösteriliyor. İzni telefon ayarlarından açabilirsin.'},300)}},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})}
+const radarGo=()=>{try{window.__radar&&window.__radar()}catch(_){}};
+$('city').addEventListener('change',e=>{const v=+e.target.value;try{localStorage.setItem('hava.city',v)}catch(_){}if(v===LOC){st.city=LOC;setCity(LOC);locate()}else setCity(v)});
 $('refresh').addEventListener('click',()=>setCity(st.city,true));
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;render()});
 $('mods').addEventListener('change',e=>{st.on[+e.target.dataset.m]=e.target.checked?1:0;draw()});
 $('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const i=+b.dataset.i;st.day=st.day===i?-1:i;document.querySelectorAll('.day').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===st.day));draw()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopyalandı'}catch(e){$('copy').textContent='Kopyalanamadı, metni seçip kopyala'}});
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
-let c0=0;try{c0=+(localStorage.getItem('hava.city')||0)||0}catch(e){}
-$('city').value=c0;setCity(c0);
+let c0=LOC;try{const v=localStorage.getItem('hava.city');if(v!=null&&!isNaN(+v))c0=+v}catch(e){}
+st.city=c0;fillCities();setCity(c0);if(c0===LOC)locate();
 {
 let map=null,frames=[],lays=[],cur=0,timer=null,host='';
 const rt=t=>new Date(t*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
@@ -340,7 +353,7 @@ $('refresh').addEventListener('click',()=>radar());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)radar()});
 }
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setCity(st.city)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(st.city===LOC)locate();else setCity(st.city)}});
 }
 </script>
 </body>
