@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:light dark;--cl:light-dark(#b6c4d1,#c9d6e2);--bg:light-dark(#f4f7fa,#0c1620);--card:light-dark(#fff,#13212e);--ink:light-dark(#0f1d2a,#e6eef5);--mute:light-dark(#566676,#9fb0c0);--band:#173a57;--sea:#2f7fb8;--acc:#ff5a3c;--line:light-dark(#dbe3ea,#233545);--m0:#2f7fb8;--m1:#e8833a;--m2:#8a5cc7}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 .scroll{overflow-x:auto}
 .w{max-width:1240px;margin:0 auto;padding:0 16px}
@@ -116,7 +116,7 @@ header #sub{font-size:15px}
 
 <main class="w">
 <h2>Önümüzdeki günler</h2>
-<p class="note">Ayrıntı için güne dokun. Değerler ECMWF, GFS ve ICON'un birleşik tahmini; yağış ihtimali 120'yi aşkın model senaryosundan.</p>
+<p class="note">Ayrıntı için güne dokun.</p>
 <div class="days" id="days"></div>
 
 <h2>Canlı yağış radarı</h2>
