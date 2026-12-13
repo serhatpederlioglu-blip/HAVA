@@ -124,7 +124,7 @@ header #sub{font-size:15px}
 .tr .cs{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
 .cv{text-align:right}.cv b{display:block;font-size:17px}.cv small{font-size:12px}.cv .ok{color:#2e9d5b}.cv .md{color:#c98a12}.cv .bd{color:var(--acc)}
 .sc{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:0 calc(4.6em + 10px) 0 calc(3.4em + 10px)}
-.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}header .chip{flex:none;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:14px;font-weight:600;min-height:36px;cursor:pointer;box-shadow:none}.chip .ic{width:24px;height:24px}header .chip.on{background:rgba(255,255,255,.3)}.cht{margin-top:8px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#eef4fa}.tips{padding:4px 16px}.tp{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.tp:last-child{border-bottom:0}.tp .ic{width:38px;height:38px}.tp b{display:block;font-size:16px}.tp span{color:var(--mute);font-size:14px}
+.chips{margin-top:12px}.chr{display:flex;gap:8px;align-items:center;overflow-x:auto;margin:0 -16px 8px;padding:0 16px 2px;scrollbar-width:none}.chr::-webkit-scrollbar{display:none}.chl{flex:none;width:3.6em;font-size:13px;font-weight:600;color:#dbe7f2;letter-spacing:.02em}header .chip{flex:none;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:14px;font-weight:600;min-height:36px;cursor:pointer;box-shadow:none}.chip .ic{width:24px;height:24px}header .chip.on{background:rgba(255,255,255,.3)}.cht{margin-top:8px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#eef4fa}.tips{padding:4px 16px}.tp{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.tp:last-child{border-bottom:0}.tp .ic{width:38px;height:38px}.tp b{display:block;font-size:16px}.tp span{color:var(--mute);font-size:14px}
 .dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:700px){.dg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .dt2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:112px;display:flex;flex-direction:column}
 .dt2 small{color:var(--mute);font-size:13px}.dt2 b{font-size:26px;font-weight:600;line-height:1.2;margin-top:4px}.dt2 span{font-size:14px;margin-top:auto;color:var(--mute)}
@@ -368,19 +368,23 @@ async function dload(i,force){const e=store[i];if(e&&e.det&&!force&&Date.now()-(
  if(st.city===i)extras()}
 function extras(){const e=store[st.city];if(!e||!st.data)return;const ds=days(),d0=ds[0],d1=ds[1],det=e.det,aq=e.aq&&e.aq.current;
  const uv=det&&det.daily&&det.daily.uv_index_max?det.daily.uv_index_max[0]:null,aqi=aq?aq.european_aqi:null;
- const T=[];
- if(d0.pop>=50||d0.p>=1)T.push(['rain','Şemsiyeni al',`Bugün yağış ihtimali %${d0.pop}, toplam ${f1(d0.p)} mm bekleniyor.`]);
- else if(d1&&(d1.pop>=50||d1.p>=1))T.push(['drizzle','Yarın için şemsiye hazırla',`Yarın yağış ihtimali %${d1.pop}.`]);
- const fmin=Math.min(d0.fn,d1?d1.fn:99);if(fmin<=3)T.push(['frost','Kalın giyin',`Hissedilen sıcaklık ${r0(fmin)}°'ye kadar düşüyor. Mont, bere ve eldiven iyi olur.`]);
- else if(d0.tx<=12)T.push(['cloud','Mont al','Gün boyu serin, ince bir mont yeterli olur.']);
- const icy=d1&&d1.tn<=1?d1:(d0.tn<=1?d0:null);if(icy)T.push(['frost',(icy===d1?'Yarın':'Bu')+' sabah buzlanma olabilir',`Sıcaklık ${r0(icy.tn)}°'ye iniyor. Köprü, viyadük ve gölgede kalan yollarda dikkatli ol.`]);
- const wnd=ds.slice(0,2).find(d=>d.gu>=40);if(wnd)T.push(['wind',(wnd===d0?'Bugün':'Yarın')+' rüzgar sert',`Hamleler ${r0(wnd.gu)} km/s'ye ulaşabilir. Balkondaki hafif eşyaları sabitle, vapur seferlerini kontrol et.`]);
- if(uv!=null&&uv>=6)T.push(['sun','Güneşten korun',`UV indeksi ${f1(uv)}. Güneş kremi ve gözlük kullan.`]);
- if(d0.tx>=30)T.push(['sun','Bol su iç',`Sıcaklık ${r0(d0.tx)}°'ye çıkıyor. Öğle saatlerinde güneşten uzak dur.`]);
- if(aqi!=null&&aqi>60)T.push(['cloud','Hava kalitesi düşük',`Avrupa hava kalitesi indeksi ${r0(aqi)}. Dışarıda uzun süre spor yapmaktan kaçın.`]);
- if(!T.length)T.push(['sun','Hava sakin','Dışarıdaki planlar için uygun bir gün görünüyor.']);
- $('tips').innerHTML=T.map((t,i)=>`<button class="chip" data-i="${i}">${icon(t[0])}<span>${esc(t[1])}</span></button>`).join('');$('cht').hidden=true;
- $('tips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=b.classList.contains('on');$('tips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));const c=$('cht');if(on){c.hidden=true;return}b.classList.add('on');c.textContent=T[+b.dataset.i][2];c.hidden=false};
+ const uvs=det&&det.daily&&det.daily.uv_index_max?det.daily.uv_index_max:[];
+ const tipsFor=(d,k)=>{const T=[],w=k?'Yarın':'Bugün';if(!d)return T;
+  if(d.sn>=1)T.push(['snow','Kar bekleniyor',`${w} ${f1(d.sn)} cm kar yağabilir. Toplu taşımayı tercih et, yola erken çık.`]);
+  if(d.pop>=50||d.p>=1)T.push(['rain',k?'Şemsiye hazırla':'Şemsiyeni al',`${w} yağış ihtimali %${d.pop}, toplam ${f1(d.p)} mm bekleniyor.`]);
+  if(d.fn<=3)T.push(['frost','Kalın giyin',`${w} hissedilen sıcaklık ${r0(d.fn)}°'ye kadar düşüyor. Mont, bere ve eldiven iyi olur.`]);
+  else if(d.tx<=12)T.push(['cloud','Mont al',`${w} gün boyu serin, ince bir mont yeterli olur.`]);
+  if(d.tn<=1)T.push(['frost','Sabah buzlanma',`${w} sabah sıcaklık ${r0(d.tn)}°'ye iniyor. Köprü, viyadük ve gölgede kalan yollarda dikkatli ol.`]);
+  if(d.gu>=40)T.push(['wind','Sert rüzgar',`${w} hamleler ${r0(d.gu)} km/s'ye ulaşabilir. Balkondaki hafif eşyaları sabitle, vapur seferlerini kontrol et.`]);
+  if(uvs[k]!=null&&uvs[k]>=6)T.push(['sun','Güneşten korun',`${w} UV indeksi ${f1(uvs[k])}. Güneş kremi ve gözlük kullan.`]);
+  if(d.tx>=30)T.push(['sun','Bol su iç',`${w} sıcaklık ${r0(d.tx)}°'ye çıkıyor. Öğle saatlerinde güneşten uzak dur.`]);
+  if(k){const dt=d.tx-d0.tx;if(dt<=-4)T.push(['cloud','Daha soğuk',`Yarın en yüksek sıcaklık bugünden ${r0(-dt)}° düşük, ${r0(d.tx)}° olacak.`]);else if(dt>=4)T.push(['sun','Isınıyor',`Yarın en yüksek sıcaklık bugünden ${r0(dt)}° yüksek, ${r0(d.tx)}° olacak.`]);
+   if(d.pop<20&&d0.pop>=50)T.push(['sun','Yağış diniyor','Yarın yağış beklenmiyor, dışarıdaki işler için uygun.'])}
+  else if(aqi!=null&&aqi>60)T.push(['cloud','Hava kalitesi düşük',`Avrupa hava kalitesi indeksi ${r0(aqi)}. Dışarıda uzun süre spor yapmaktan kaçın.`]);
+  if(!T.length)T.push(['sun','Hava sakin',`${w} dışarıdaki planlar için uygun görünüyor.`]);return T};
+ const TT=[tipsFor(d0,0),tipsFor(d1,1)];
+ $('tips').innerHTML=TT.map((T,k)=>!T.length?'':`<div class="chr"><span class="chl">${k?'Yarın':'Bugün'}</span>${T.map((t,i)=>`<button class="chip" data-k="${k}" data-i="${i}">${icon(t[0])}<span>${esc(t[1])}</span></button>`).join('')}</div>`).join('');$('cht').hidden=true;
+ $('tips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=b.classList.contains('on');$('tips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));const c=$('cht');if(on){c.hidden=true;return}b.classList.add('on');c.textContent=TT[+b.dataset.k][+b.dataset.i][2];c.hidden=false};
  const lvl=(v,arr)=>arr.find(a=>v<=a[0])[1];
  const tm=x=>x?x.slice(11,16):'–';const cur=det&&det.current||{};const dl=det&&det.daily?det.daily.daylight_duration[0]:null;
  const tiles=[];
@@ -452,7 +456,7 @@ $('refresh').addEventListener('click',()=>radar());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)radar()});
 }
 {
-const SEL='.tp,.chip span,.cht,.dt2 small,.dt2 span,summary,.lg,h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
+const SEL='.tp,.chip span,.cht,.chl,.dt2 small,.dt2 span,summary,.lg,h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
 const UNIT=/^\(?(km\/s|mm|cm|hpa|°c|%|sa$|dk$|km$)/i;
 const tc=t=>t.split(/(\s+)/).map(w=>{if(!w.trim()||UNIT.test(w))return w;return w.replace(/^([^A-Za-zÇĞİÖŞÜçğıöşü]*)([a-zçğıöşü])/,(m,p,c)=>/[\d']/.test(p)?m:p+c.toLocaleUpperCase('tr-TR')).replace(/\/([a-zçğıöşü])/g,(m,c)=>'/'+c.toLocaleUpperCase('tr-TR'))}).join('');
 let busy=false;
