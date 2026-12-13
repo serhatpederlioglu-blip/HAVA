@@ -102,7 +102,7 @@ footer{color:var(--mute);font-size:14px;padding:32px 0 48px}
 <div class="panel"><div id="map"></div>
 <div class="rc"><button id="rplay" aria-label="Oynat">▶</button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar zamanı"><span id="rtime">–</span></div>
 <p class="note" id="rnow" style="margin:6px 0 0"></p>
-<p class="note" style="margin:4px 0 0">Son 2 saat, 10 dakikalık adımlarla. Haritayı yakınlaştırıp kaydırabilirsin. Radar: RainViewer, harita: OpenStreetMap ve CARTO.</p></div>
+<p class="note" style="margin:4px 0 0">Son 2 saat, 10 dakikalık adımlarla. Haritayı yakınlaştırıp kaydırabilirsin. Radar: RainViewer, harita: OpenStreetMap.</p></div>
 
 <h2>Saatlik grafik: tek tahmin ve modeller</h2>
 <div class="panel">
@@ -290,7 +290,7 @@ async function radar(){
  if(typeof L==='undefined'){$('rnow').textContent='Radar haritası yüklenemedi (internet bağlantısını kontrol et).';return}
  const c=CITIES[st.city];
  if(!map){map=L.map('map',{zoomControl:true,attributionControl:true}).setView([c[1],c[2]],7);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:11,subdomains:'abcd',attribution:'© OpenStreetMap, © CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:11,attribution:'© OpenStreetMap katkıcıları'}).addTo(map);
   L.circleMarker([c[1],c[2]],{radius:5,color:'#173a57',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(map)}
  else map.setView([c[1],c[2]],map.getZoom());
  try{const r=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'});const d=await r.json();
