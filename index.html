@@ -115,6 +115,15 @@ header #sub{font-size:15px}
 .hc .ic{width:34px;height:34px}.hc b{font-size:18px;font-weight:600}.hc .hp{color:var(--sea);font-weight:600;font-size:13px;min-height:1.2em}.hc .ht{color:var(--mute)}
 .hc.nw .ht{color:var(--ink);font-weight:700}.hc.dd{border-left:1px solid var(--line)}
 .mc{margin-top:14px}.mc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--sea);font-weight:600;list-style:none}.mc summary::-webkit-details-marker{display:none}.mc summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}.mc[open] summary::after{transform:rotate(-135deg)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:0 0 6px}.lg span{display:flex;align-items:center;gap:6px}.lg i{width:12px;height:12px;border-radius:50%;display:inline-block}.lg i.lc{width:4px;height:16px;border-radius:2px;background:var(--ink)}
+.cr{display:grid;grid-template-columns:3.4em minmax(0,1fr) 4.6em;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.cr:last-child{border-bottom:0}
+.cr .cd{font-weight:600;line-height:1.15}.cr .cd small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.tr{position:relative;height:30px}.tr::before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:var(--line)}
+.tr .bn{position:absolute;top:calc(50% - 5px);height:10px;border-radius:5px;opacity:.28}
+.tr .dt{position:absolute;top:calc(50% - 7px);width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--card)}
+.tr .cs{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.cv{text-align:right}.cv b{display:block;font-size:17px}.cv small{font-size:12px}.cv .ok{color:#2e9d5b}.cv .md{color:#c98a12}.cv .bd{color:var(--acc)}
+.sc{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:0 calc(4.6em + 10px) 0 calc(3.4em + 10px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -149,11 +158,11 @@ header #sub{font-size:15px}
 
 <details class="mc" id="mc"><summary>Modelleri karşılaştır</summary>
 <div class="panel">
-<p class="note" style="margin:0 0 10px">Kalın çizgi tek tahmin, renkli çizgiler ECMWF, GFS ve ICON modelleri. Çizgiler birbirinden ne kadar uzaksa tahmin o kadar belirsiz.</p>
-<div class="tabs" id="tabs"></div>
-<div class="mods" id="mods"></div>
-<svg id="ch" role="img" aria-label="Saatlik model grafiği"></svg>
-<div id="tip">Grafiğin üzerinde gezin veya dokun.</div>
+<p class="note" style="margin:0 0 10px">Her satırda üç modelin o gün için verdiği değer nokta olarak görünüyor. Noktalar birbirine yakınsa modeller hemfikir, tahmin güvenilir. Uzaksa belirsizlik yüksek.</p>
+<div class="tabs" id="ctabs"></div>
+<div class="lg"><span><i style="background:var(--m0)"></i>ECMWF</span><span><i style="background:var(--m1)"></i>GFS</span><span><i style="background:var(--m2)"></i>ICON</span><span><i class="lc"></i>Tek tahmin</span></div>
+<div id="cmp"></div>
+<div hidden><div class="tabs" id="tabs"></div><div class="mods" id="mods"></div><svg id="ch"></svg><div id="tip"></div></div>
 </div></details>
 
 <div hidden>
@@ -295,7 +304,16 @@ function strip(){
   const kind=p>=0.5?'rain':p>=0.1?'drizzle':cl==null?'cloud':cl<30?(night?'moon':'sun'):cl<70?(night?'moonc':'partly'):'cloud';
   out.push(`<div class="hc ${T[k].startsWith(nowS)?'nw':''} ${hr===0&&k!==a?'dd':''}"><span class="ht">${T[k].startsWith(nowS)?'Şimdi':String(hr).padStart(2,'0')}</span>${icon(kind)}<b>${r0(t)}°</b><span class="hp">${p>=0.1?f1(p)+' mm':''}</span></div>`)}
  $('hs').innerHTML=out.join('');$('hs').scrollLeft=0}
-function draw(){
+const CV=[['temperature_2m_max','En yüksek','°',3,'def'],['temperature_2m_min','En düşük','°',3,'min'],['precipitation_sum','Yağış',' mm',2,'def'],['wind_gusts_10m_max','Rüzgar hamlesi',' km/s',15,'def']];
+st.cv=st.cv||'temperature_2m_max';
+function cmp(){if(!st.data)return;const D=st.data.daily,ds=D.time,c=CV.find(x=>x[0]===st.cv);
+ $('ctabs').innerHTML=CV.map(x=>`<button data-c="${x[0]}" aria-pressed="${st.cv===x[0]}">${x[1]}</button>`).join('');
+ const rows=ds.map((t,i)=>{const v=M.map(m=>{const a=D[c[0]+'_'+m[0]];return a?a[i]:null}),cs=wv(v,c[4]);return {t,i,v,cs}});
+ const all=rows.flatMap(r=>r.v.filter(x=>x!=null));let lo=Math.min(...all),hi=Math.max(...all);if(c[0]!=='temperature_2m_max'&&c[0]!=='temperature_2m_min')lo=0;const pad=(hi-lo)*.08||1;lo-=c[0].startsWith('temp')?pad:0;hi+=pad;
+ const P=x=>((x-lo)/(hi-lo)*100).toFixed(1);
+ $('cmp').innerHTML=`<div class="sc"><span>${f1(lo)}${c[2]}</span><span>${f1(hi)}${c[2]}</span></div>`+rows.map(r=>{const vv=r.v.filter(x=>x!=null),mn=Math.min(...vv),mx=Math.max(...vv),sp=mx-mn;const ag=sp<c[3]*.5?['ok','Uyumlu']:sp<c[3]?['md','Orta']:['bd','Ayrışıyor'];const dn=dname(r.t);
+  return `<div class="cr"><div class="cd">${r.i===0?'Bugün':r.i===1?'Yarın':dn.g}<small>${dn.d} ${dn.t.toLocaleDateString('tr-TR',{month:'short'})}</small></div><div class="tr"><i class="bn" style="left:${P(mn)}%;width:${Math.max(P(mx)-P(mn),1)}%;background:var(--sea)"></i>${r.v.map((x,k)=>x==null?'':`<i class="dt" style="left:${P(x)}%;background:var(--m${k})" title="${M[k][1]} ${f1(x)}${c[2]}"></i>`).join('')}<i class="cs" style="left:${P(r.cs)}%"></i></div><div class="cv"><b>${f1(r.cs)}${c[2]}</b><small class="${ag[0]}">${ag[1]}</small></div></div>`}).join('')}
+function draw(){cmp();
  const svg=$('ch'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!st.data)return;
  const hh=st.data.hourly,T=hh.time||[];let a=0,b=T.length;
  if(st.day>=0){const s=st.data.daily.time[st.day];a=T.findIndex(t=>t.startsWith(s));b=a+24;if(a<0){a=0;b=T.length}}
@@ -363,6 +381,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('mods').addEventListener('change',e=>{st.on[+e.target.dataset.m]=e.target.checked?1:0;draw()});
 $('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const i=+b.dataset.i;st.day=st.day===i?-1:i;document.querySelectorAll('.day').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===st.day));strip();draw()});
 $('mc').addEventListener('toggle',()=>draw());
+$('ctabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cv=b.dataset.c;cmp()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopyalandı'}catch(e){$('copy').textContent='Kopyalanamadı, metni seçip kopyala'}});
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
 let c0=LOC;try{const v=localStorage.getItem('hava.city');if(v!=null&&!isNaN(+v))c0=+v}catch(e){}
