@@ -267,7 +267,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
 let c0=0;try{c0=+(localStorage.getItem('hava.city')||0)||0}catch(e){}
 $('city').value=c0;setCity(c0);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setCity(st.city)});
 }
 </script>
