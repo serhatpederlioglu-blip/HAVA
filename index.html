@@ -490,12 +490,32 @@ function aWeekend(){const ds=days(),we=ds.filter(d=>{const g=d.t.getDay();return
  return we.map(d=>`${d.gf}: ${d.wx.toLocaleLowerCase('tr-TR')}, ${r0(d.tn)}° / ${r0(d.tx)}°, yağış ihtimali %${d.pop}.`).join(' ')}
 function aSnow(){const ds=days().filter(d=>d.sn>=0.3);if(!ds.length)return 'Önümüzdeki 6 günde kar beklenmiyor.';return 'Kar beklenen günler: '+ds.map(d=>`${d.gf} (${f1(d.sn)} cm)`).join(', ')+'.'}
 function aWind(i){const d=days()[i];return `${i?'Yarın':'Bugün'} rüzgar ${dir8(d.dir||0)} yönünden, hamleler ${r0(d.gu)} km/s'ye kadar. ${d.gu>=70?'Fırtına seviyesinde, dikkatli ol.':d.gu>=40?'Sert esiyor.':'Normal seviyede.'}`}
+
+const PARTS=[[/öğleden sonra/,'öğleden sonra',14,18],[/sabah/,'sabah',6,11],[/öğle/,'öğle',11,14],[/akşam/,'akşam',18,22],[/gece/,'gece',22,30],[/gündüz/,'gündüz',7,18]];
+function winOf(s){const h=s.match(/saat\s*(\d{1,2})(?:[:.](\d{2}))?/);if(h){const x=Math.min(23,+h[1]);return {nm:`saat ${String(x).padStart(2,'0')}:00 civarında`,a:x,b:x+1}}
+ for(const [re,nm,a,b] of PARTS)if(re.test(s))return {nm,a,b};return null}
+function aRainWin(di,W){const day=st.data.daily.time[di];if(!day)return 'Bu gün için tahmin yok. Uygulama 6 günü gösteriyor.';
+ const pd=x=>String(x).padStart(2,'0');const base=new Date(day+'T00:00:00');const at=h=>{const t=new Date(base);t.setHours(h);return `${t.getFullYear()}-${pd(t.getMonth()+1)}-${pd(t.getDate())}T${pd(t.getHours())}:00`};
+ const A=at(W.a),B=at(W.b),rng=`${pd(W.a%24)}:00–${pd(W.b%24)}:00`;
+ const L=(di===0?'bugün':di===1?`yarın (${days()[di].gf})`:days()[di].gf)+' '+W.nm;
+ const S=rainSeries().filter(x=>x[0]>=A&&x[0]<B),wet=S.filter(x=>x[1]>=0.3),tot=S.reduce((a,x)=>a+x[1]*x[2]/60,0);
+ // model agreement from hourly runs
+ const hh=st.data.hourly,T=hh.time||[],ks=T.map((t,k)=>[t,k]).filter(([t])=>t>=A&&t<B).map(x=>x[1]);
+ const yes=M.filter(m=>{const a=hh['precipitation_'+m[0]];return a&&ks.some(k=>(a[k]||0)>=0.3)}).map(m=>m[1]),avail=M.filter(m=>hh['precipitation_'+m[0]]).length;
+ const ag=avail?(yes.length===avail?`Üç modelin üçü de yağış gösteriyor, güven yüksek.`:yes.length===0?`Modellerin hiçbiri yağış göstermiyor, güven yüksek.`:`${avail} modelden ${yes.length} tanesi (${yes.join(', ')}) yağış gösteriyor, kesin değil.`):'';
+ const w=kindWord(day);
+ if(wet.length){const f=wet[0][0],l=wet[wet.length-1];return `Evet, ${L} (${rng}) ${w} bekleniyor. ${f>A?`Saat ${hm(f)} civarında başlıyor`:'Bu saatlerde yağış sürüyor'}, toplam ${f1(tot)} mm. ${ag}`+src({fine:S[0]&&S[0][2]===15})}
+ const nx=spans(day).find(p=>p.start>=B||p.end>A);const tail=nx&&!(nx.start<B&&nx.end>A)?` Aynı gün yağış saat ${hm(nx.start)} civarında ${nx.start>=B?'başlıyor':'başlayıp '+hm(nx.end)+' civarında bitiyor'}.`:'';
+ return `${yes.length&&yes.length<avail?'Büyük ihtimalle hayır':'Hayır'}, ${L} (${rng}) ${w} beklenmiyor.${tail} ${ag}`+src({fine:S[0]&&S[0][2]===15})}
 function answer(q){if(!st.data)return 'Veriler henüz yüklenmedi, birazdan tekrar dene.';
  const s=q.toLocaleLowerCase('tr-TR');
  let di=/yarın/.test(s)?1:/öbür gün|ertesi gün/.test(s)?2:0;
- const gi=GUNF.findIndex(g=>s.includes(g.toLocaleLowerCase('tr-TR')));if(gi>=0){const k=days().findIndex(d=>d.t.getDay()===gi);if(k>=0)di=k}
+ let gi=-1,gl=0;GUNF.forEach((g,k)=>{const x=g.toLocaleLowerCase('tr-TR');if(s.includes(x)&&x.length>gl){gi=k;gl=x.length}});
+ {const AY=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];const dm=s.match(/(\d{1,2})\s*(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/);if(dm){const k=days().findIndex(d=>d.d===+dm[1]&&d.t.getMonth()===AY.indexOf(dm[2]));if(k>=0)di=k}}
+ if(gi>=0){const k=days().findIndex(d=>d.t.getDay()===gi);if(k>=0)di=k}
  if(/(^|\s)kar(\s|$|ı|l)/.test(s))return aSnow();
  const rainy=/yağmur|yağış|sağanak|çisenti/.test(s);
+ const W=winOf(s);if(W&&W.nm==='gece'&&di===0){const h=+nowIst().slice(11,13);if(h<6){W.a=h;W.b=6}}if((rainy||/şemsiye/.test(s))&&W)return aRainWin(di,W);
  if(rainy&&di>0&&/dur|bit|din|kesil|geç|başla|kaçta|ne zaman|saat|gel|yağacak mı|var mı/.test(s))return aRainDay(di);
  if(rainy&&/dur|bit|din|kesil|geç/.test(s))return aRainStop();
  if(rainy&&/başla|kaçta|ne zaman|gel|yağacak mı|var mı/.test(s)&&di===0)return aRainStart();
