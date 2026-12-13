@@ -110,8 +110,6 @@ header #sub{font-size:15px}
 .row[aria-pressed=true] .rx{display:grid}.rx b{display:block;color:var(--ink);font-size:16px}.rx .hi{color:var(--acc)}
 .wxs{grid-column:1/-1;color:var(--ink);font-size:15px}
 @media(max-width:420px){.rm{grid-template-columns:4.4em 38px 3.2em minmax(0,1fr);gap:7px}.rm .ic{width:36px;height:36px}}
-h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr b,#tip,.panel li,.panel p,button{text-transform:capitalize}
-.u,.rx b,.stats b,#tip{text-transform:none}.xr small{text-transform:capitalize}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -368,6 +366,14 @@ window.__radar=radar;radar();
 $('city').addEventListener('change',()=>radar());
 $('refresh').addEventListener('click',()=>radar());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)radar()});
+}
+{
+const SEL='h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
+const UNIT=/^\(?(km\/s|mm|cm|hpa|°c|%)/i;
+const tc=t=>t.split(/(\s+)/).map(w=>{if(!w.trim()||UNIT.test(w))return w;return w.replace(/^([^A-Za-zÇĞİÖŞÜçğıöşü]*)([a-zçğıöşü])/,(m,p,c)=>p+c.toLocaleUpperCase('tr-TR')).replace(/\/([a-zçğıöşü])/g,(m,c)=>'/'+c.toLocaleUpperCase('tr-TR'))}).join('');
+let busy=false;
+function fix(){if(busy)return;busy=true;try{document.querySelectorAll(SEL).forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const pe=n.parentElement;if(pe.closest('.u,.rx b,.stats b'))continue;const v=tc(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}})}finally{busy=false}}
+const mo=new MutationObserver(()=>{if(!busy)requestAnimationFrame(fix)});mo.observe(document.body,{childList:true,subtree:true,characterData:true});fix();
 }
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(st.city===LOC)locate();else setCity(st.city)}});
