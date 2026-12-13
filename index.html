@@ -46,8 +46,11 @@ h2{font-size:24px;line-height:1.15;margin:36px 0 12px}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--line);margin-top:10px}
 .tag.m{background:#ffe1d9;color:#7a2210}.tag.l{background:var(--acc);color:#fff}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.tabs,.mods{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.mods label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px;scroll-snap-type:x proximity}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:38px;padding:0 14px;border:0!important;border-radius:9px;background:transparent;color:var(--mute);font-size:15px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.mods{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-size:14px;color:var(--mute)}
+.mods label{display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer;user-select:none}.mods input{position:absolute;opacity:0;width:1px;height:1px}.mods label.off{opacity:.4;text-decoration:line-through}.mods .sw{width:16px;height:4px}.mods label:focus-within{outline:2px solid var(--acc);border-radius:4px}
 .mods input{width:18px;height:18px}
 .sw{width:14px;height:4px;border-radius:2px;display:inline-block}
 #ch{width:100%;height:300px;display:block;touch-action:pan-y}
@@ -57,7 +60,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th:first-child,td:first-child{text-align:left}
 thead th{font-weight:600;color:var(--mute);font-size:13px}
 td.e{color:var(--acc);font-weight:600}
-.note{color:var(--mute);font-size:14px}#map{height:360px;border-radius:10px;z-index:0}.rc{display:flex;gap:10px;align-items:center;margin-top:10px}.rc input{flex:1;height:44px;accent-color:var(--sea)}.rc span{font-weight:600;min-width:4.5em;text-align:right}@media(max-width:600px){#map{height:300px}}.pp{margin:-4px 0 10px}.pl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute)}.pl b{font-size:20px;color:var(--sea)}.pb{height:6px;background:var(--line);border-radius:3px;margin-top:3px}.pb i{display:block;height:100%;background:var(--sea);border-radius:3px}.xr{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.xr:last-child{border:0}.xr b{display:block}.xr .ic{width:44px;height:44px}
+.note{color:var(--mute);font-size:14px}#map{height:360px;border-radius:12px;z-index:0}.leaflet-control-attribution{font-size:9px!important;opacity:.7}.rc{display:flex;gap:12px;align-items:center;margin-top:12px}#rplay{width:44px;height:44px;padding:0;border-radius:50%;flex:none;font-size:16px}.rc input{flex:1;height:44px;accent-color:var(--sea)}.rc span{font-weight:600;min-width:4.5em;text-align:right}@media(max-width:600px){#map{height:300px}}.pp{margin:-4px 0 10px}.pl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute)}.pl b{font-size:20px;color:var(--sea)}.pb{height:6px;background:var(--line);border-radius:3px;margin-top:3px}.pb i{display:block;height:100%;background:var(--sea);border-radius:3px}.xr{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.xr:last-child{border:0}.xr b{display:block}.xr .ic{width:44px;height:44px}
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font:15px/1.55 Archivo,system-ui,sans-serif;margin:8px 0 0}
 dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -107,6 +110,8 @@ header #sub{font-size:15px}
 .row[aria-pressed=true] .rx{display:grid}.rx b{display:block;color:var(--ink);font-size:16px}.rx .hi{color:var(--acc)}
 .wxs{grid-column:1/-1;color:var(--ink);font-size:15px}
 @media(max-width:420px){.rm{grid-template-columns:4.4em 38px 3.2em minmax(0,1fr);gap:7px}.rm .ic{width:36px;height:36px}}
+h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr b,#tip,.panel li,.panel p,button{text-transform:capitalize}
+.u,.rx b,.stats b,#tip{text-transform:none}.xr small{text-transform:capitalize}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -132,13 +137,12 @@ header #sub{font-size:15px}
 <p class="note">Ayrıntı için güne dokun.</p>
 <div class="days" id="days"></div>
 
-<h2>Canlı yağış radarı</h2>
+<h2>Radar</h2>
 <div class="panel"><div id="map"></div>
 <div class="rc"><button id="rplay" aria-label="Oynat">▶</button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar zamanı"><span id="rtime">–</span></div>
-<p class="note" id="rnow" style="margin:6px 0 0"></p>
-<p class="note" style="margin:4px 0 0">Son 2 saat, 10 dakikalık adımlarla. Haritayı yakınlaştırıp kaydırabilirsin. Radar: RainViewer, harita: OpenStreetMap.</p></div>
+<p class="note" id="rnow" style="margin:8px 0 0;font-size:13px"></p></div>
 
-<h2>Saatlik grafik: tek tahmin ve modeller</h2>
+<h2>Saatlik</h2>
 <div class="panel">
 <div class="tabs" id="tabs"></div>
 <div class="mods" id="mods"></div>
@@ -239,7 +243,7 @@ function render(){
  const wet=ds.reduce((a,b)=>b.p>a.p?b:a),wind=ds.reduce((a,b)=>b.gu>a.gu?b:a),cold=ds.reduce((a,b)=>b.tn<a.tn?b:a),warm=ds.reduce((a,b)=>b.tx>a.tx?b:a);
  const snow=ds.some(d=>d.sn>=0.3);
  const parts=[];if(wet.p>=0.5)parts.push(`${wet.g} günü yağışlı`);if(wind.gu>=35)parts.push(`${wind.g} rüzgarlı (hamle ~${r0(wind.gu)} km/s)`);parts.push(snow?'kar ihtimali var':'kar beklenmiyor');
- {const t=parts.join(', ');$('head').textContent=t.charAt(0).toLocaleUpperCase('tr-TR')+t.slice(1)+'.'}$('hic').innerHTML=icon(ds[0].kind,'ic b');
+ {const t=parts.join(', ');$('head').innerHTML=esc(t).replace(/(km\/s|mm|cm)/g,'<span class="u">$1</span>')}$('hic').innerHTML=icon(ds[0].kind,'ic b');
  {const hh=st.data.hourly,T=hh.time||[],nowS=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).slice(0,13).replace(' ','T');let k=T.findIndex(t=>t.startsWith(nowS));
   const hv=(v,kk)=>k<0?null:wv(M.map(m=>{const a=hh[v+'_'+m[0]];return a?a[kk]:null}));
   const t0=hv('temperature_2m',k),f0=hv('apparent_temperature',k),d0=ds[0];
@@ -259,7 +263,7 @@ function render(){
 <div class="rx"><div class="wxs">${esc(d.wx)}</div><div><b>${d.p<0.1?'0':f1(d.p)} mm</b>yağış${d.pmax>=0.1?` (${f1(d.pmin)}–${f1(d.pmax)})`:''}</div><div><b class="${d.gu>=40?'hi':''}">${r0(d.gu)} km/s</b>hamle (${r0(d.gmin)}–${r0(d.gmax)})</div><div><b>${d.dir==null?'–':dir8(d.dir)} ${r0(d.w)} km/s</b>rüzgar</div><div><b>${r0(d.fn)}…${r0(d.fx)}°</b>hissedilen</div><div><b>${d.conf}</b>tahmin güveni</div></div></button>`).join('');
  const av=TABS.filter(t=>M.some(m=>st.data.hourly[t[0]+'_'+m[0]]));if(!av.find(t=>t[0]===st.tab))st.tab=av[0]?.[0];
  $('tabs').innerHTML=av.map(t=>`<button class="ghost" data-t="${t[0]}" aria-pressed="${st.tab===t[0]}">${t[1]}</button>`).join('');
- $('mods').innerHTML=`<label style="cursor:default"><span class="sw" style="background:var(--ink);height:5px"></span>Tek tahmin</label>`+M.map((m,i)=>`<label><input type="checkbox" data-m="${i}" ${st.on[i]?'checked':''}><span class="sw" style="background:var(--m${i})"></span>${m[1]}</label>`).join('');
+ $('mods').innerHTML=`<label style="cursor:default;color:var(--ink);font-weight:600"><span class="sw" style="background:var(--ink);height:5px"></span>Tek tahmin</label>`+M.map((m,i)=>`<label class="${st.on[i]?'':'off'}"><input type="checkbox" data-m="${i}" ${st.on[i]?'checked':''}><span class="sw" style="background:var(--m${i})"></span>${m[1]}</label>`).join('');
  const R=[['En yüksek °C','temperature_2m_max',3],['En düşük °C','temperature_2m_min',3],['Hissedilen en düşük','apparent_temperature_min',3],['Yağış mm','precipitation_sum',3],['Kar cm','snowfall_sum',1],['Rüzgar km/s','wind_speed_10m_max',12],['Hamle km/s','wind_gusts_10m_max',20],['Bulut %','cloud_cover_mean',40],['Basınç hPa','pressure_msl_mean',3],['Nem %','relative_humidity_2m_mean',15]];
  let h='<thead><tr><th>Değişken / model</th>'+ds.map(d=>`<th>${d.g} ${d.d}</th>`).join('')+'</tr></thead><tbody>';
  for(const [n,v,th] of R){if(!M.some(m=>st.data.daily[v+'_'+m[0]]))continue;h+=`<tr style="background:color-mix(in srgb,var(--sea) 12%,transparent)"><td><b>${n}</b><br><b>Tek tahmin</b></td>`+ds.map(d=>`<td><b>${f1(wv(dall(v,d.i),v.endsWith('_min')?'min':'def'))}</b></td>`).join('')+'</tr>';M.forEach((m,mi)=>{h+=`<tr><td>${m[1]}</td>`+ds.map(d=>{const x=dv(v,m[0],d.i);return `<td class="${spread(dall(v,d.i))>=th?'e':''}">${f1(x)}</td>`}).join('')+'</tr>'})}
