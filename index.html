@@ -456,10 +456,15 @@ function rainSpan(day){const S=rainSeries(),n=nowIst(),wet=x=>x[1]>=0.3;
  const pad=x=>String(x).padStart(2,'0');const end=`${endT.getFullYear()}-${pad(endT.getMonth()+1)}-${pad(endT.getDate())}T${pad(endT.getHours())}:${pad(endT.getMinutes())}`;
  return {now:!day&&isNow,cont,start:S[a][0],end,tot,open:b>=S.length-1,fine:S[a][2]===15}}
 const dayLbl=i=>{const d=days()[i];return i===1?`yarın (${d.gf})`:d.gf};
-function aRainDay(i,stop){const day=st.data.daily.time[i];if(!day)return 'Bu gün için tahmin yok.';const r=rainSpan(day),L=dayLbl(i);if(r.none)return `${cap(L)} yağış beklenmiyor.`;const w=kindWord(r.start);
- const st0=r.cont?`${cap(L)} gün yağışlı başlıyor, önceki geceden süren ${w}`:`${cap(L)} ${w} saat ${hm(r.start)} civarında başlıyor`;
- const en=r.open?'bir süre devam edebilir':`${r.end.slice(0,10)===day?'':cap(dayWord(r.end))+' '}saat ${hm(r.end)} civarında dinebilir`;
- return `${st0}, ${en}. Toplam ${f1(r.tot)} mm bekleniyor.`+src(r)}
+function spans(day){const S=rainSeries(),wet=x=>x[1]>=0.3,out=[];let k=0;
+ while(k<S.length){if(!wet(S[k])){k++;continue}let a=k,b=k,dry=0,tot=0;for(;k<S.length;k++){if(wet(S[k])){dry=0;b=k;tot+=S[k][1]*S[k][2]/60}else{dry+=S[k][2];if(dry>=60)break}}
+  const e=new Date(S[b][0]+':00');e.setMinutes(e.getMinutes()+S[b][2]);const pd=x=>String(x).padStart(2,'0');const end=`${e.getFullYear()}-${pd(e.getMonth()+1)}-${pd(e.getDate())}T${pd(e.getHours())}:${pd(e.getMinutes())}`;
+  const sp={start:S[a][0],end,tot,fine:S[a][2]===15,open:b>=S.length-1};if(sp.start.slice(0,10)<=day&&sp.end.slice(0,10)>=day&&!(sp.end.slice(0,10)===day&&sp.end.endsWith('00:00')))out.push(sp)}
+ return out}
+function aRainDay(i){const day=st.data.daily.time[i];if(!day)return 'Bu gün için tahmin yok.';const L=cap(dayLbl(i)),P=spans(day).slice(0,3);if(!P.length)return `${L} yağış beklenmiyor.`;
+ const w=kindWord(P[0].start.slice(0,10)<day?day:P[0].start);
+ const t=P.map(p=>{const s0=p.start.slice(0,10)<day?'gece yarısından önce başlayıp':`saat ${hm(p.start)} civarında başlayıp`;const e0=p.open?'bir süre devam ediyor':p.end.slice(0,10)>day?`ertesi gün saat ${hm(p.end)} civarında diniyor`:`saat ${hm(p.end)} civarında diniyor`;return `${s0} ${e0} (${f1(p.tot)} mm)`});
+ return `${L} ${w} ${t.length>1?'birkaç kez geliyor: ':''}${t.join('; ')}.`+src(P[0])}
 const kindWord=t=>{const d=days().find(x=>x.s===t.slice(0,10));return d&&d.sn>=0.3?'kar':'yağmur'};
 const src=x=>`<small>${x&&x.fine?'15 dakikalık kısa vadeli tahmine göre.':'Saatlik tahmine göre, yaklaşık saat.'}</small>`;
 function aRainStart(){const r=rainSpan();if(r.none)return 'Önümüzdeki iki gün içinde yağış beklenmiyor.';const w=kindWord(r.start);
