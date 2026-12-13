@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#173a57"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hava"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Model karşılaştırmalı hava durumu uygulaması: ECMWF, GFS ve ICON tahminlerini gün gün kartlar, saatlik grafikler ve karşılaştırma tablosuyla gösterir, ortak tahmini ve güven seviyesini hesaplar, gönderime hazır özet mesaj üretir. Şehir seçilir, Open-Meteo verisi yapıştırılarak yenilenir. Hava tahmini paneli, meteoroloji model karşılaştırması.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--cl:light-dark(#b6c4d1,#c9d6e2);--bg:light-dark(#f4f7fa,#0c1620);--card:light-dark(#fff,#13212e);--ink:light-dark(#0f1d2a,#e6eef5);--mute:light-dark(#566676,#9fb0c0);--band:#173a57;--sea:#2f7fb8;--acc:#ff5a3c;--line:light-dark(#dbe3ea,#233545);--m0:#2f7fb8;--m1:#e8833a;--m2:#8a5cc7}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -75,11 +75,26 @@ footer{color:var(--mute);font-size:14px;padding:32px 0 48px}
 header{background:linear-gradient(160deg,var(--h1,#173a57),var(--h2,#2f6c99));transition:background .4s}
 header h1{font-size:clamp(17px,2.6vw,21px);line-height:1.35;font-weight:600;margin:18px 0 2px}.stp{display:block;margin-top:10px;font-size:13px;color:#cfe0ee;opacity:.8}.bar{flex-wrap:nowrap}.bar select{flex:1;max-width:220px}
 header #sub{font-size:15px}
-.now{display:flex;align-items:center;gap:14px}.now .ic.b{width:104px;height:104px}
-.nt{font-size:clamp(64px,14vw,92px);font-weight:800;line-height:.95;letter-spacing:-2px}
-.nc{font-size:19px;color:#e3eef7;margin-top:4px}
-.nd{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.nd span{background:rgba(255,255,255,.14);border-radius:20px;padding:5px 12px;font-size:15px}
+
+
+
+.nd-old{}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.loc{position:relative;flex:0 1 auto;max-width:75%}.loc select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:#fff;font-size:20px;font-weight:600;padding:0 28px 0 0;min-height:44px;max-width:100%;text-overflow:ellipsis}
+.loc span{position:absolute;right:4px;top:6px;pointer-events:none;font-size:18px;opacity:.85}
+.rf{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.16)!important;color:#fff!important;font-size:22px;font-weight:400}
+.rf.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{text-align:center;padding:8px 0 4px}.hr{display:inline-flex;align-items:center;gap:6px}
+.hr .ic.b{width:84px;height:84px}
+.nt{font-size:clamp(84px,22vw,110px);font-weight:300;line-height:1;letter-spacing:-3px}
+.nc{font-size:20px;font-weight:600;margin-top:2px}.nhl{font-size:16px;color:#dbe7f2;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.12);border-radius:16px;overflow:hidden;margin-top:18px;backdrop-filter:blur(8px)}
+.stats div{background:rgba(255,255,255,.07);padding:10px 8px;text-align:center}.stats b{display:block;font-size:20px;font-weight:600}.stats span{font-size:12.5px;color:#dbe7f2}
+.wk{margin-top:12px;background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px}
+.wk h1{margin:0!important;font-size:16px!important;font-weight:600!important;line-height:1.4!important}.wk p{margin:2px 0 0!important;font-size:14px!important}
+.stp{text-align:center}
+@media(max-width:400px){.stats b{font-size:18px}}
 .kpi{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.kpi b{font-size:21px}
 .days{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:block;width:100%;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 14px;text-align:left;font:inherit;min-height:60px;cursor:pointer}
@@ -105,11 +120,10 @@ header #sub{font-size:15px}
 <symbol id="i-sunc" viewBox="0 0 64 64"><g stroke="#f6a623" stroke-width="3.5" stroke-linecap="round"><path d="M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M13.6 50.4l4.2-4.2M46.2 17.8l4.2-4.2"/></g><circle cx="32" cy="32" r="13" fill="#ffc53d"/></symbol>
 </defs></svg>
 <header><div class="w">
-<div class="bar"><select id="city" aria-label="Şehir"></select><button id="refresh" aria-label="Yenile">↻ Yenile</button></div>
-<div class="now"><span id="hic"></span><div><div class="nt" id="nt">–</div><div class="nc" id="nc"></div></div></div>
-<div class="nd" id="nd"></div>
-<h1 id="head">Yükleniyor…</h1>
-<p id="sub"></p>
+<div class="bar"><div class="loc"><select id="city" aria-label="Konum veya şehir"></select><span aria-hidden="true">⌄</span></div><button id="refresh" class="rf" aria-label="Yenile">↻</button></div>
+<div class="hero"><div class="hr"><span id="hic"></span><div class="nt" id="nt">–</div></div><div class="nc" id="nc"></div><div class="nhl" id="nhl"></div></div>
+<div class="stats" id="nd"></div>
+<div class="wk"><small style="color:#dbe7f2;font-size:13px">Bu hafta</small><h1 id="head">Yükleniyor…</h1><p id="sub"></p></div>
 <div class="kpi" id="kpi" hidden></div>
 <small id="stamp" class="stp"></small>
 </div></header>
@@ -226,13 +240,13 @@ function render(){
  const wet=ds.reduce((a,b)=>b.p>a.p?b:a),wind=ds.reduce((a,b)=>b.gu>a.gu?b:a),cold=ds.reduce((a,b)=>b.tn<a.tn?b:a),warm=ds.reduce((a,b)=>b.tx>a.tx?b:a);
  const snow=ds.some(d=>d.sn>=0.3);
  const parts=[];if(wet.p>=0.5)parts.push(`${wet.g} günü yağışlı`);if(wind.gu>=35)parts.push(`${wind.g} rüzgarlı (hamle ~${r0(wind.gu)} km/s)`);parts.push(snow?'kar ihtimali var':'kar beklenmiyor');
- $('head').textContent=`Bu hafta: ${parts.join(', ')}.`;$('hic').innerHTML=icon(ds[0].kind,'ic b');
+ {const t=parts.join(', ');$('head').textContent=t.charAt(0).toLocaleUpperCase('tr-TR')+t.slice(1)+'.'}$('hic').innerHTML=icon(ds[0].kind,'ic b');
  {const hh=st.data.hourly,T=hh.time||[],nowS=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).slice(0,13).replace(' ','T');let k=T.findIndex(t=>t.startsWith(nowS));
   const hv=(v,kk)=>k<0?null:wv(M.map(m=>{const a=hh[v+'_'+m[0]];return a?a[kk]:null}));
   const t0=hv('temperature_2m',k),f0=hv('apparent_temperature',k),d0=ds[0];
   $('nt').textContent=t0==null?r0(d0.tx)+'°':r0(t0)+'°';
-  $('nc').textContent=`${c.replace('📍 ','')} · bugün ${d0.wx.toLocaleLowerCase('tr-TR')}`;
-  $('nd').innerHTML=[f0!=null?`Hissedilen ${r0(f0)}°`:'',`En yüksek ${r0(d0.tx)}° · en düşük ${r0(d0.tn)}°`,`Yağış ihtimali %${d0.pop}`,`Hamle ${r0(d0.gu)} km/s`].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  $('nc').textContent=d0.wx;$('nhl').textContent=`En yüksek ${r0(d0.tx)}°  ·  En düşük ${r0(d0.tn)}°`;
+  $('nd').innerHTML=[[f0!=null?r0(f0)+'°':r0(d0.fx)+'°','Hissedilen'],['%'+d0.pop,'Yağış ihtimali'],[(d0.p<0.1?'0':f1(d0.p))+' mm','Yağış'],[r0(d0.gu),'Hamle km/s']].map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
   const G={sun:['#1767b5','#3f9be0'],partly:['#215d8f','#4b88b8'],cloud:['#2f4558','#5a7488'],drizzle:['#2b3f52','#4d6579'],rain:['#22313f','#43596d'],snow:['#3f5f7d','#8aa6bf']}[d0.kind]||['#173a57','#2f6c99'];
   const hd=document.querySelector('header');hd.style.setProperty('--h1',G[0]);hd.style.setProperty('--h2',G[1]);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',G[0])}
@@ -300,10 +314,10 @@ async function xload(i,force){eload(i,force);const e=store[i];if(e&&e.x&&!force&
 async function setCity(i,force){st.city=i;const e=store[i];
  if(e)show(i);else empty('Yükleniyor…');
  if(e&&!force&&Date.now()-e.at<36e5){xload(i);return}
- $('refresh').textContent='Yükleniyor…';
+ $('refresh').classList.add('spin');
  try{const r=await fetch(url(i));const d=await r.json();if(d.error)throw new Error(d.reason);norm(d);store[i]={at:Date.now(),d};save();if(st.city===i)show(i)}
  catch(err){if(!store[i])empty('Veri alınamadı');else $('stamp').textContent+=' (güncellenemedi, çevrimdışı olabilir)'}
- finally{$('refresh').textContent='Yenile';xload(i,force)}}
+ finally{$('refresh').classList.remove('spin');xload(i,force)}}
 const fillCities=()=>{$('city').innerHTML=[LOC,...CITIES.keys()].filter((v,k,a)=>a.indexOf(v)===k).map(i=>`<option value="${i}">${esc(CITIES[i][0])}</option>`).join('');$('city').value=st.city};
 const km=(a,b)=>Math.hypot((a[1]-b[1])*111,(a[2]-b[2])*85);
 function locate(){
