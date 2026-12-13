@@ -110,6 +110,11 @@ header #sub{font-size:15px}
 .row[aria-pressed=true] .rx{display:grid}.rx b{display:block;color:var(--ink);font-size:16px}.rx .hi{color:var(--acc)}
 .wxs{grid-column:1/-1;color:var(--ink);font-size:15px}
 @media(max-width:420px){.rm{grid-template-columns:4.4em 38px 3.2em minmax(0,1fr);gap:7px}.rm .ic{width:36px;height:36px}}
+.hsp{padding:6px 4px}.hs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.hc{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;scroll-snap-align:start;font-size:14px}
+.hc .ic{width:34px;height:34px}.hc b{font-size:18px;font-weight:600}.hc .hp{color:var(--sea);font-weight:600;font-size:13px;min-height:1.2em}.hc .ht{color:var(--mute)}
+.hc.nw .ht{color:var(--ink);font-weight:700}.hc.dd{border-left:1px solid var(--line)}
+.mc{margin-top:14px}.mc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--sea);font-weight:600;list-style:none}.mc summary::-webkit-details-marker{display:none}.mc summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}.mc[open] summary::after{transform:rotate(-135deg)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -140,13 +145,16 @@ header #sub{font-size:15px}
 <div class="rc"><button id="rplay" aria-label="Oynat">▶</button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar zamanı"><span id="rtime">–</span></div>
 <p class="note" id="rnow" style="margin:8px 0 0;font-size:13px"></p></div>
 
-<h2>Saatlik</h2>
+<h2 id="hh2">Önümüzdeki 24 Saat</h2>
+<div class="panel hsp"><div class="hs" id="hs"></div></div>
+<details class="mc" id="mc"><summary>Modelleri karşılaştır</summary>
 <div class="panel">
+<p class="note" style="margin:0 0 10px">Kalın çizgi tek tahmin, renkli çizgiler ECMWF, GFS ve ICON modelleri. Çizgiler birbirinden ne kadar uzaksa tahmin o kadar belirsiz.</p>
 <div class="tabs" id="tabs"></div>
 <div class="mods" id="mods"></div>
 <svg id="ch" role="img" aria-label="Saatlik model grafiği"></svg>
 <div id="tip">Grafiğin üzerinde gezin veya dokun.</div>
-</div>
+</div></details>
 
 <div hidden>
 <h2>Tek tahmin nasıl üretiliyor?</h2>
@@ -188,8 +196,10 @@ drizzle:'<use href="#i-cloud" y="-8"/><g fill="#3d8fd6"><circle cx="24" cy="50" 
 rain:'<use href="#i-cloud" y="-8"/><g stroke="#3d8fd6" stroke-width="3.5" stroke-linecap="round"><path d="M22 46l-3 9M33 46l-3 9M44 46l-3 9"/></g>',
 snow:'<use href="#i-cloud" y="-8"/><g stroke="#7cc0ff" stroke-width="2.6" stroke-linecap="round"><path d="M22 46v10M17.7 48.5l8.6 5M17.7 53.5l8.6-5M42 46v10M37.7 48.5l8.6 5M37.7 53.5l8.6-5"/></g>',
 wind:'<g fill="none" stroke="#5f8fb4" stroke-width="4" stroke-linecap="round"><path d="M8 24h32a7 7 0 1 0-7-7"/><path d="M8 36h42a7 7 0 1 1-7 7"/><path d="M8 48h22"/></g>',
+moon:'<path d="M40 10a22 22 0 1 0 14 38A24 24 0 0 1 40 10z" fill="#ffd66b"/>',
+moonc:'<path d="M30 8a17 17 0 1 0 11 30A19 19 0 0 1 30 8z" fill="#ffd66b"/><use href="#i-cloud" x="8" y="10" width="56" height="56"/>',
 frost:'<g stroke="#7cc0ff" stroke-width="4" stroke-linecap="round"><path d="M32 8v48M11.2 20l41.6 24M11.2 44l41.6-24"/></g>'};
-const ICT={sun:'Açık',partly:'Parçalı bulutlu',cloud:'Kapalı',drizzle:'Çisenti',rain:'Yağmur',snow:'Kar',wind:'Rüzgarlı',frost:'Ayaz'};
+const ICT={moon:'Açık',moonc:'Parçalı bulutlu',sun:'Açık',partly:'Parçalı bulutlu',cloud:'Kapalı',drizzle:'Çisenti',rain:'Yağmur',snow:'Kar',wind:'Rüzgarlı',frost:'Ayaz'};
 const icon=(k,c)=>`<svg class="${c||'ic'}" viewBox="0 0 64 64" role="img" aria-label="${ICT[k]}">${ICO[k]}</svg>`;
 const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'],GUNF=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const $=id=>document.getElementById(id);
@@ -272,8 +282,19 @@ function render(){
  $('tbl').innerHTML=h+'</tbody>';
  $('msg').textContent=`${c} hava özeti (${ds[0].d}–${ds[ds.length-1].d} ${ds[0].t.toLocaleDateString('tr-TR',{month:'long'})})\n`+ds.map(d=>`• ${d.g} ${d.d}: ${d.wx}. ${r0(d.tn)}°/${r0(d.tx)}°${d.p>=0.3?`, yağış ~${f1(d.p)} mm`:''}${d.gu>=35?`, hamle ~${r0(d.gu)} km/s`:''}.`).join('\n')+`\n${snow?'Kar ihtimali var, takipte kal.':'Kar beklenmiyor.'} (ECMWF/GFS/ICON birleşik tahmini)`;
  $('foot').textContent=`Kaynak: Open-Meteo üzerinden ECMWF IFS 0.25°, NOAA GFS ve DWD ICON. ${c} (${CITIES[st.city][1]}, ${CITIES[st.city][2]}). 3. günden sonrası için güven doğal olarak azalır; resmî uyarılar için MGM'yi takip et.`;
- draw()}
+ strip();draw()}
 
+function strip(){
+ const hh=st.data.hourly,T=hh.time||[];if(!T.length){$('hs').innerHTML='';return}
+ const nowS=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).slice(0,13).replace(' ','T');
+ let a,title;if(st.day>=0){const dd=st.data.daily.time[st.day];a=T.findIndex(t=>t.startsWith(dd));const dn=dname(dd);title=(st.day===0?'Bugün':st.day===1?'Yarın':dn.gf)+', saat saat'}
+ else{a=Math.max(0,T.findIndex(t=>t.startsWith(nowS)));title='Önümüzdeki 24 saat'}
+ if(a<0)a=0;$('hh2').textContent=title;
+ const hv=(v,k)=>wv(M.map(m=>{const x=(hh[v+'_'+m[0]]||[])[k];return x==null?null:x}));
+ const out=[];for(let k=a;k<Math.min(a+24,T.length);k++){const hr=+T[k].slice(11,13),t=hv('temperature_2m',k),p=Math.max(0,hv('precipitation',k)||0),cl=hv('cloud_cover',k),g=hv('wind_gusts_10m',k);const night=hr<8||hr>=17;
+  const kind=p>=0.5?'rain':p>=0.1?'drizzle':cl==null?'cloud':cl<30?(night?'moon':'sun'):cl<70?(night?'moonc':'partly'):'cloud';
+  out.push(`<div class="hc ${T[k].startsWith(nowS)?'nw':''} ${hr===0&&k!==a?'dd':''}"><span class="ht">${T[k].startsWith(nowS)?'Şimdi':String(hr).padStart(2,'0')}</span>${icon(kind)}<b>${r0(t)}°</b><span class="hp">${p>=0.1?f1(p)+' mm':''}</span></div>`)}
+ $('hs').innerHTML=out.join('');$('hs').scrollLeft=0}
 function draw(){
  const svg=$('ch'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!st.data)return;
  const hh=st.data.hourly,T=hh.time||[];let a=0,b=T.length;
@@ -340,7 +361,8 @@ $('city').addEventListener('change',e=>{const v=+e.target.value;try{localStorage
 $('refresh').addEventListener('click',()=>setCity(st.city,true));
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;render()});
 $('mods').addEventListener('change',e=>{st.on[+e.target.dataset.m]=e.target.checked?1:0;draw()});
-$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const i=+b.dataset.i;st.day=st.day===i?-1:i;document.querySelectorAll('.day').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===st.day));draw()});
+$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const i=+b.dataset.i;st.day=st.day===i?-1:i;document.querySelectorAll('.day').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===st.day));strip();draw()});
+$('mc').addEventListener('toggle',()=>draw());
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopyalandı'}catch(e){$('copy').textContent='Kopyalanamadı, metni seçip kopyala'}});
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
 let c0=LOC;try{const v=localStorage.getItem('hava.city');if(v!=null&&!isNaN(+v))c0=+v}catch(e){}
