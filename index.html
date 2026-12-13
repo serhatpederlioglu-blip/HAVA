@@ -57,7 +57,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th:first-child,td:first-child{text-align:left}
 thead th{font-weight:600;color:var(--mute);font-size:13px}
 td.e{color:var(--acc);font-weight:600}
-.note{color:var(--mute);font-size:14px}.xr{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.xr:last-child{border:0}.xr b{display:block}.xr .ic{width:44px;height:44px}
+.note{color:var(--mute);font-size:14px}.pp{margin:-4px 0 10px}.pl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute)}.pl b{font-size:20px;color:var(--sea)}.pb{height:6px;background:var(--line);border-radius:3px;margin-top:3px}.pb i{display:block;height:100%;background:var(--sea);border-radius:3px}.xr{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.xr:last-child{border:0}.xr b{display:block}.xr .ic{width:44px;height:44px}
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font:15px/1.55 Archivo,system-ui,sans-serif;margin:8px 0 0}
 dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -93,7 +93,7 @@ footer{color:var(--mute);font-size:14px;padding:32px 0 48px}
 
 <main class="w">
 <h2>Gün gün tek tahmin</h2>
-<p class="note">Büyük rakamlar tek tahmin; parantez içi üç modelin aralığı. Grafiği o güne yakınlaştırmak için karta dokun.</p>
+<p class="note">Büyük rakamlar tek tahmin; parantez içi üç modelin aralığı. Yağış ihtimali, ECMWF, GFS ve ICON'un toplam 120'yi aşkın senaryosundan kaçının 0,5 mm üzeri yağış verdiğine göre hesaplanır. Grafiği o güne yakınlaştırmak için karta dokun.</p>
 <div class="days" id="days"></div>
 
 <h2>Saatlik grafik: tek tahmin ve modeller</h2>
@@ -172,10 +172,14 @@ const dir8=deg=>['K','KD','D','GD','G','GB','B','KB'][Math.round(((deg%360)+360)
 function cmean(a){a=a.filter(v=>v!=null);if(!a.length)return null;let s=0,c=0;for(const x of a){s+=Math.sin(x*Math.PI/180);c+=Math.cos(x*Math.PI/180)}return Math.atan2(s,c)*180/Math.PI}
 function dname(s){const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);return {g:GUN[t.getDay()],d,t}}
 
+function epop(day){const e=st.city!=null&&store[st.city]&&store[st.city].en;if(!e||!e.daily)return null;const D=e.daily,j=D.time.indexOf(day);if(j<0)return null;
+ const G={ecmwf_ifs025_ensemble:.45,gfs025_ensemble:.2,icon_seamless_ensemble:.35};let s=0,t=0;
+ for(const [m,w] of Object.entries(G)){let n=0,y=0;for(const k in D){if(k.startsWith('precipitation_sum')&&k.endsWith('_'+m)){const v=D[k][j];if(v!=null){n++;if(v>=0.5)y++}}}if(n){s+=w*y/n;t+=w}}
+ return t?Math.round(s/t*100):null}
 function days(){const D=st.data.daily;return D.time.map((s,i)=>{
  const tx=wv(dall('temperature_2m_max',i)),tn=wv(dall('temperature_2m_min',i),'min'),fx=wv(dall('apparent_temperature_max',i)),fn=wv(dall('apparent_temperature_min',i),'min');
  const pa=dall('precipitation_sum',i).map(v=>v==null?v:Math.max(0,v)),p=wv(pa),sn=wv(dall('snowfall_sum',i)),ga=dall('wind_gusts_10m_max',i),gu=wv(ga),w=wv(dall('wind_speed_10m_max',i));
- const wet=pa.filter(v=>v>=0.5).length,pop=Math.round(wet/pa.filter(v=>v!=null).length*100);
+ const wet=pa.filter(v=>v>=0.5).length;let pop=Math.round(wet/pa.filter(v=>v!=null).length*100),pe=false;{const ep=epop(s);if(ep!=null){pop=ep;pe=true}}
  const cl=wv(dall('cloud_cover_mean',i)),pr=wv(dall('pressure_msl_mean',i)),dir=cmean(dall('wind_direction_10m_dominant',i));
  let wx=cl==null?'':cl<30?'Açık':cl<70?'Parçalı bulutlu':'Kapalı';
  if(sn>0.2)wx='Kar yağışı';else if(sn>0)wx='Karla karışık yağış';else if(p>=5)wx='Yağmurlu';else if(p>=0.5||wet>=2)wx=(cl>=70?'Kapalı, ':'')+'hafif yağmur/çisenti';
@@ -184,7 +188,7 @@ function days(){const D=st.data.daily;return D.time.map((s,i)=>{
  let sc=0;if(spread(dall('temperature_2m_max',i))>=3)sc++;if(spread(dall('temperature_2m_min',i))>=3)sc++;if(pmax>=1&&pmax>2*Math.max(pmin,0.3))sc++;if(spread(ga)>=20)sc++;if(i>=4)sc++;
  const kind=sn>0?'snow':p>=5?'rain':(p>=0.5||wet>=2)?'drizzle':cl==null||cl<30?'sun':cl<70?'partly':'cloud';
  const conf=sc===0?'Yüksek':sc===1?'Orta-yüksek':sc===2?'Orta':'Düşük';
- return {s,i,...dname(s),kind,wet,pop,tx,tn,fx,fn,p,pmin,pmax,sn,gu,gmin:Math.min(...ga.filter(v=>v!=null)),gmax:Math.max(...ga.filter(v=>v!=null)),w,cl,pr,dir,wx,conf}})}
+ return {s,i,...dname(s),kind,pe,wet,pop,tx,tn,fx,fn,p,pmin,pmax,sn,gu,gmin:Math.min(...ga.filter(v=>v!=null)),gmax:Math.max(...ga.filter(v=>v!=null)),w,cl,pr,dir,wx,conf}})}
 
 function render(){
  const c=CITIES[st.city][0],ds=days();
@@ -196,9 +200,9 @@ function render(){
  $('sub').textContent=`${ds.length} günlük tahmin, ECMWF, GFS ve ICON'dan üretilen tek birleşik tahmin. En sıcak gün ${warm.g} (${r0(warm.tx)}°), en soğuk gece ${cold.g} (${r0(cold.tn)}°).`;
  $('kpi').innerHTML=[[f1(wet.p)+' mm',`En yağışlı gün: ${wet.g} ${wet.d}`],[r0(wind.gu)+' km/s',`En sert hamle (tek tahmin): ${wind.g} ${wind.d}`,1],[r0(cold.tn)+'°',`En soğuk gece: ${cold.g} ${cold.d}`],[snow?'Var':'Yok','Kar (üç model)']].map(k=>`<div><b class="${k[2]?'a':''}">${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
  const lo=Math.min(...ds.map(d=>d.tn))-1,hi=Math.max(...ds.map(d=>d.tx))+1,P=v=>(v-lo)/(hi-lo)*100;
- $('days').innerHTML=ds.map(d=>`<button class="day" data-i="${d.i}" aria-pressed="${st.day===d.i}"><div class="dh"><div><h3>${d.g} ${d.d}</h3><div class="bd">${d.gu>=40?icon('wind',''):''}${d.tn!=null&&d.tn<=1.5?icon('frost',''):''}</div></div>${icon(d.kind)}</div><div class="wx">${esc(d.wx)}</div>
+ $('days').innerHTML=ds.map(d=>`<button class="day" data-i="${d.i}" aria-pressed="${st.day===d.i}"><div class="dh"><div><h3>${d.g} ${d.d}</h3><div class="bd">${d.gu>=40?icon('wind',''):''}${d.tn!=null&&d.tn<=1.5?icon('frost',''):''}</div></div>${icon(d.kind)}</div><div class="wx">${esc(d.wx)}</div><div class="pp"><div class="pl"><span>Yağış ihtimali</span><b>%${d.pop}</b></div><div class="pb"><i style="width:${d.pop}%"></i></div></div>
 <div class="t"><span>${r0(d.tn)}°</span><b>${r0(d.tx)}°</b></div><div class="rng"><i style="left:${P(d.tn)}%;width:${P(d.tx)-P(d.tn)}%"></i></div>
-<div class="st"><div><b>${d.p<0.1?'0':f1(d.p)} mm</b>yağış${d.pmax>=0.1?` <small>(${f1(d.pmin)}–${f1(d.pmax)})</small>`:''}<br><small>olasılık ~%${d.pop}</small></div><div><b class="${d.gu>=40?'hi':''}">${r0(d.gu)}</b>hamle km/s <small>(${r0(d.gmin)}–${r0(d.gmax)})</small></div><div><b>${r0(d.fn)}…${r0(d.fx)}°</b>hissedilen</div><div><b>${d.dir==null?'–':dir8(d.dir)} ${r0(d.w)}</b>rüzgar km/s</div></div>
+<div class="st"><div><b>${d.p<0.1?'0':f1(d.p)} mm</b>yağış${d.pmax>=0.1?` <small>(${f1(d.pmin)}–${f1(d.pmax)})</small>`:''}</div><div><b class="${d.gu>=40?'hi':''}">${r0(d.gu)}</b>hamle km/s <small>(${r0(d.gmin)}–${r0(d.gmax)})</small></div><div><b>${r0(d.fn)}…${r0(d.fx)}°</b>hissedilen</div><div><b>${d.dir==null?'–':dir8(d.dir)} ${r0(d.w)}</b>rüzgar km/s</div></div>
 <span class="tag ${d.conf==='Orta'?'m':d.conf==='Düşük'?'l':''}">Güven: ${d.conf}</span></button>`).join('');
  const av=TABS.filter(t=>M.some(m=>st.data.hourly[t[0]+'_'+m[0]]));if(!av.find(t=>t[0]===st.tab))st.tab=av[0]?.[0];
  $('tabs').innerHTML=av.map(t=>`<button class="ghost" data-t="${t[0]}" aria-pressed="${st.tab===t[0]}">${t[1]}</button>`).join('');
@@ -247,7 +251,10 @@ function xrender(i){const box=$('xt'),e=store[i]&&store[i].x;if(!e){box.innerHTM
   if(hits.length){const avail=MM.filter(m=>v(k,m[0],j)!=null).length;const dn=dname(T[j]);
    out.push(`<div class="xr">${icon(ic)}<div><b>${dn.g} ${dn.d} ${dn.t.toLocaleDateString('tr-TR',{month:'long'})}: ${name}</b>${MM.map(m=>{const x=v(k,m[0],j);return x==null?'':`${m[1]} ${f1(x)} ${u}`}).filter(Boolean).join(' · ')}<br><small class="note">${hits.length===avail&&avail>1?'İki model de gösteriyor: dikkate değer işaret':'Yalnızca '+hits[0][1]+' gösteriyor: zayıf işaret, takipte kal'}</small></div></div>`)}}
  box.innerHTML=out.length?out.join(''):'<p style="margin:0">6–16. günlerde kar, aşırı yağış, sıcak hava dalgası, sert soğuk ya da fırtına senaryosu görünmüyor.</p>'}
-async function xload(i,force){const e=store[i];if(e&&e.x&&!force&&Date.now()-(e.xat||0)<36e5){xrender(i);return}
+function eurl(i){const c=CITIES[i];return `https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${c[1]}&longitude=${c[2]}&timezone=Europe/Istanbul&forecast_days=6&models=ecmwf_ifs025,gfs025,icon_seamless&daily=precipitation_sum`}
+async function eload(i,force){const e=store[i];if(e&&e.en&&!force&&Date.now()-(e.eat||0)<36e5)return;
+ try{const r=await fetch(eurl(i));const d=await r.json();if(d.error||!d.daily)throw 0;if(store[i]){store[i].en=d;store[i].eat=Date.now();save();if(st.city===i&&st.data)render()}}catch(_){}}
+async function xload(i,force){eload(i,force);const e=store[i];if(e&&e.x&&!force&&Date.now()-(e.xat||0)<36e5){xrender(i);return}
  try{const r=await fetch(xurl(i));const d=await r.json();if(d.error||!d.daily)throw 0;if(store[i]){store[i].x=d;store[i].xat=Date.now();save()}}catch(_){}
  if(st.city===i)xrender(i)}
 async function setCity(i,force){st.city=i;const e=store[i];
