@@ -57,7 +57,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th:first-child,td:first-child{text-align:left}
 thead th{font-weight:600;color:var(--mute);font-size:13px}
 td.e{color:var(--acc);font-weight:600}
-.note{color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:14px}.xr{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.xr:last-child{border:0}.xr b{display:block}.xr .ic{width:44px;height:44px}
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font:15px/1.55 Archivo,system-ui,sans-serif;margin:8px 0 0}
 dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -120,6 +120,9 @@ footer{color:var(--mute);font-size:14px;padding:32px 0 48px}
 <button id="copy">Mesajı kopyala</button>
 <pre id="msg"></pre>
 </div>
+<h2>Uzun vade uyarıları (6–16. gün)</h2>
+<div class="panel" id="xt"><p class="note" style="margin:0">Uzun vade taranıyor…</p></div>
+<p class="note">ECMWF 15, GFS 16 güne kadar tahmin veriyor; ICON bu aralığı kapsamıyor. Bu kadar uzak tarihlerde tek bir model çıktısı bir işaret sayılır, kesin tahmin sayılmaz.</p>
 </main>
 <footer class="w" id="foot"></footer>
 
@@ -232,13 +235,28 @@ function draw(){
 
 function empty(msg){$('head').textContent=msg;$('sub').textContent='İnternet bağlantını kontrol edip Yenile\'ye bas.';['kpi','days','tbl','tabs','mods'].forEach(k=>$(k).innerHTML='');$('ch').innerHTML='';$('msg').textContent=''}
 function show(i){const e=store[i];st.data=norm(e.d);st.seed=false;st.day=-1;render()}
+function xurl(i){const c=CITIES[i];return `https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&timezone=Europe/Istanbul&forecast_days=16&models=ecmwf_ifs025,gfs_seamless&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max`}
+function xrender(i){const box=$('xt'),e=store[i]&&store[i].x;if(!e){box.innerHTML='<p class="note" style="margin:0">Uzun vade verisi alınamadı.</p>';return}
+ const D=e.daily,MM=[['ecmwf_ifs025','ECMWF'],['gfs_seamless','GFS']],T=D.time,start=6;
+ const v=(k,m,j)=>{const a=D[k+'_'+m];return a?a[j]:null};
+ const tx=[];for(let j=0;j<T.length;j++)for(const m of MM){const x=v('temperature_2m_max',m[0],j);if(x!=null)tx.push(x)}
+ const avg=tx.reduce((a,b)=>a+b,0)/Math.max(tx.length,1);
+ const R=[['snow','Kar yağışı','snowfall_sum',x=>x>=2,'cm'],['rain','Aşırı yağış','precipitation_sum',x=>x>=20,'mm'],['sun','Sıcak hava dalgası','temperature_2m_max',x=>x>=35||x>=avg+8,'°'],['frost','Sert soğuk','temperature_2m_min',x=>x<=-5,'°'],['wind','Fırtına','wind_gusts_10m_max',x=>x>=70,'km/s hamle']];
+ const out=[];
+ for(let j=start;j<T.length;j++)for(const [ic,name,k,test,u] of R){const hits=MM.filter(m=>{const x=v(k,m[0],j);return x!=null&&test(x)});
+  if(hits.length){const avail=MM.filter(m=>v(k,m[0],j)!=null).length;const dn=dname(T[j]);
+   out.push(`<div class="xr">${icon(ic)}<div><b>${dn.g} ${dn.d} ${dn.t.toLocaleDateString('tr-TR',{month:'long'})}: ${name}</b>${MM.map(m=>{const x=v(k,m[0],j);return x==null?'':`${m[1]} ${f1(x)} ${u}`}).filter(Boolean).join(' · ')}<br><small class="note">${hits.length===avail&&avail>1?'İki model de gösteriyor: dikkate değer işaret':'Yalnızca '+hits[0][1]+' gösteriyor: zayıf işaret, takipte kal'}</small></div></div>`)}}
+ box.innerHTML=out.length?out.join(''):'<p style="margin:0">6–16. günlerde kar, aşırı yağış, sıcak hava dalgası, sert soğuk ya da fırtına senaryosu görünmüyor.</p>'}
+async function xload(i,force){const e=store[i];if(e&&e.x&&!force&&Date.now()-(e.xat||0)<36e5){xrender(i);return}
+ try{const r=await fetch(xurl(i));const d=await r.json();if(d.error||!d.daily)throw 0;if(store[i]){store[i].x=d;store[i].xat=Date.now();save()}}catch(_){}
+ if(st.city===i)xrender(i)}
 async function setCity(i,force){st.city=i;const e=store[i];
  if(e)show(i);else empty('Yükleniyor…');
- if(e&&!force&&Date.now()-e.at<36e5)return;
+ if(e&&!force&&Date.now()-e.at<36e5){xload(i);return}
  $('refresh').textContent='Yükleniyor…';
  try{const r=await fetch(url(i));const d=await r.json();if(d.error)throw new Error(d.reason);norm(d);store[i]={at:Date.now(),d};save();if(st.city===i)show(i)}
  catch(err){if(!store[i])empty('Veri alınamadı');else $('stamp').textContent+=' (güncellenemedi, çevrimdışı olabilir)'}
- finally{$('refresh').textContent='Yenile'}}
+ finally{$('refresh').textContent='Yenile';xload(i,force)}}
 $('city').innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
 $('city').addEventListener('change',e=>{setCity(+e.target.value);try{localStorage.setItem('hava.city',e.target.value)}catch(_){}} );
 $('refresh').addEventListener('click',()=>setCity(st.city,true));
