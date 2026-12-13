@@ -317,7 +317,7 @@ function locate(){
   fillCities();if(st.city===LOC){setCity(LOC,moved);radarGo()}
  },()=>{if(st.city===LOC){$('city').value=0;setCity(0);radarGo();st.note='Konum izni verilmedi, İstanbul gösteriliyor. Konum iznini telefon ayarlarından açabilirsin.';render()}},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})}
 const radarGo=()=>{try{window.__radar&&window.__radar()}catch(_){}};
-$('city').addEventListener('change',e=>{const v=+e.target.value;try{localStorage.setItem('hava.city',v)}catch(_){}if(v===LOC){st.city=LOC;setCity(LOC);locate()}else setCity(v)});
+$('city').addEventListener('change',e=>{const v=+e.target.value;try{localStorage.setItem('hava.city',v)}catch(_){}st.note='';if(v===LOC){st.city=LOC;setCity(LOC);locate()}else setCity(v)});
 $('refresh').addEventListener('click',()=>setCity(st.city,true));
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;render()});
 $('mods').addEventListener('change',e=>{st.on[+e.target.dataset.m]=e.target.checked?1:0;draw()});
