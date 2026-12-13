@@ -110,7 +110,7 @@ header #sub{font-size:15px}
 .row[aria-pressed=true] .rx{display:grid}.rx b{display:block;color:var(--ink);font-size:16px}.rx .hi{color:var(--acc)}
 .wxs{grid-column:1/-1;color:var(--ink);font-size:15px}
 @media(max-width:420px){.rm{grid-template-columns:4.4em 38px 3.2em minmax(0,1fr);gap:7px}.rm .ic{width:36px;height:36px}}
-.hsp{padding:6px 4px}.hs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.hsp{padding:6px 4px}.dxs{border-bottom:1px solid var(--line);padding:4px 4px 10px}.dxt{font-size:13px;font-weight:600;color:var(--mute);padding:0 10px 4px}.hs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
 .hc{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;scroll-snap-align:start;font-size:14px}
 .hc .ic{width:34px;height:34px}.hc b{font-size:18px;font-weight:600}.hc .hp{color:var(--sea);font-weight:600;font-size:13px;min-height:1.2em}.hc .ht{color:var(--mute)}
 .hc.nw .ht{color:var(--ink);font-weight:700}.hc.dd{border-left:1px solid var(--line)}
@@ -158,8 +158,7 @@ header #sub{font-size:15px}
 <div class="panel qa"><div class="qaa" id="qaa">Bir soru seç ya da kendin yaz.</div>
 <form class="qaf" id="qaf"><input id="qai" type="text" enterkeyhint="send" autocomplete="off" placeholder="Örneğin: Kadıköy'de Yarın Sabah Yağmur Var Mı?" aria-label="Sorun"><button type="submit">Sor</button></form>
 <div class="qas" id="qas"></div></div>
-<h2 id="hh2">Önümüzdeki 24 Saat</h2>
-<div class="panel hsp"><div class="hs" id="hs"></div></div>
+<div id="stash" hidden><div class="dxs" id="dxs"><div class="dxt" id="hh2"></div><div class="hs" id="hs"></div></div></div>
 
 
 
@@ -290,7 +289,7 @@ function render(){
  $('sub').innerHTML=[['Yağışlı günler',wetD.length?wetD.map(d=>`${fd(d)} (%${d.pop})`).join(', '):'Yok'],['En çok yağış',wet.p>=0.1?`${fd(wet)}, ${ay(wet)}: ${f1(wet.p)} mm`:'Yağış yok'],['En sert rüzgar',`${fd(wind)}, ${ay(wind)}: Hamle ${r0(wind.gu)} km/s`],['En sıcak gün',`${fd(warm)}, ${ay(warm)}: ${r0(warm.tx)}°`],['En soğuk gece',`${fd(cold)}, ${ay(cold)}: ${r0(cold.tn)}°`],['Kar',snow?'İhtimal var':'Beklenmiyor']].map(r=>`<li><span>${r[0]}</span><b>${esc(r[1])}</b></li>`).join('');
  $('kpi').innerHTML=[[f1(wet.p)+' mm',`En yağışlı gün: ${wet.g} ${wet.d}`],[r0(wind.gu)+' km/s',`En sert hamle: ${wind.g} ${wind.d}`,1],[r0(cold.tn)+'°',`En soğuk gece: ${cold.g} ${cold.d}`],[snow?'Var':'Yok','Kar (üç model)']].map(k=>`<div><b class="${k[2]?'a':''}">${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
  const lo=Math.min(...ds.map(d=>d.tn))-1,hi=Math.max(...ds.map(d=>d.tx))+1,P=v=>(v-lo)/(hi-lo)*100;
- $('days').innerHTML=ds.map((d,k)=>`<button class="row day" data-i="${d.i}" aria-pressed="${st.day===d.i}"><div class="rm">
+ $('stash').append($('dxs'));$('days').innerHTML=ds.map((d,k)=>`<button class="row day" data-i="${d.i}" aria-pressed="${st.day===d.i}"><div class="rm">
 <div class="dn">${k===0?'Bugün':k===1?'Yarın':d.g}<small>${d.d} ${d.t.toLocaleDateString('tr-TR',{month:'short'})}</small></div>${icon(d.kind)}
 <div class="rp ${d.pop<10?'z':''}">%${d.pop}</div>
 <div class="tb"><span>${r0(d.tn)}°</span><div class="rng"><i style="left:${P(d.tn)}%;width:${P(d.tx)-P(d.tn)}%"></i></div><span>${r0(d.tx)}°</span></div></div>
@@ -309,14 +308,15 @@ function render(){
 function strip(){
  const hh=st.data.hourly,T=hh.time||[];if(!T.length){$('hs').innerHTML='';return}
  const nowS=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).slice(0,13).replace(' ','T');
- let a,title;if(st.day>=0){const dd=st.data.daily.time[st.day];a=T.findIndex(t=>t.startsWith(dd));const dn=dname(dd);title=(st.day===0?'Bugün':st.day===1?'Yarın':dn.gf)+', saat saat'}
+ let a,title;if(st.day>=0){const dd=st.data.daily.time[st.day];a=T.findIndex(t=>t.startsWith(dd));if(st.day===0)a=Math.max(a,T.findIndex(t=>t.startsWith(nowS)));const dn=dname(dd);title=(st.day===0?'Bugün':st.day===1?'Yarın':dn.gf)+', saat saat'}
  else{a=Math.max(0,T.findIndex(t=>t.startsWith(nowS)));title='Önümüzdeki 24 saat'}
  if(a<0)a=0;$('hh2').textContent=title;
  const hv=(v,k)=>wv(M.map(m=>{const x=(hh[v+'_'+m[0]]||[])[k];return x==null?null:x}));
  const out=[];for(let k=a;k<Math.min(a+24,T.length);k++){const hr=+T[k].slice(11,13),t=hv('temperature_2m',k),p=Math.max(0,hv('precipitation',k)||0),cl=hv('cloud_cover',k),g=hv('wind_gusts_10m',k);const night=hr<8||hr>=17;
   const kind=p>=0.5?'rain':p>=0.1?'drizzle':cl==null?'cloud':cl<30?(night?'moon':'sun'):cl<70?(night?'moonc':'partly'):'cloud';
   out.push(`<div class="hc ${T[k].startsWith(nowS)?'nw':''} ${hr===0&&k!==a?'dd':''}"><span class="ht">${T[k].startsWith(nowS)?'Şimdi':String(hr).padStart(2,'0')}</span>${icon(kind)}<b>${r0(t)}°</b><span class="hp">${p>=0.1?f1(p)+' mm':''}</span></div>`)}
- $('hs').innerHTML=out.join('');$('hs').scrollLeft=0}
+ $('hs').innerHTML=out.join('');$('hs').scrollLeft=0;
+ const bt=st.day>=0&&document.querySelector(`.day[data-i="${st.day}"]`);if(bt)bt.after($('dxs'));else $('stash').append($('dxs'))}
 const CV=[['temperature_2m_max','En yüksek','°',3,'def'],['temperature_2m_min','En düşük','°',3,'min'],['precipitation_sum','Yağış',' mm',2,'def'],['wind_gusts_10m_max','Rüzgar',' km/s',15,'def']];
 st.cv=st.cv||'temperature_2m_max';
 function cmp(){if(!st.data)return;const D=st.data.daily,ds=D.time,c=CV.find(x=>x[0]===st.cv);
