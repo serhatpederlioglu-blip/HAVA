@@ -150,6 +150,8 @@ header #sub{font-size:15px}
 </div></header>
 
 <main class="w">
+<h2>Günün önerileri</h2>
+<div class="panel tips" id="tips"></div>
 <h2 id="hh2">Önümüzdeki 24 Saat</h2>
 <div class="panel hsp"><div class="hs" id="hs"></div></div>
 <h2>Önümüzdeki günler</h2>
@@ -161,8 +163,6 @@ header #sub{font-size:15px}
 <div class="rc"><button id="rplay" aria-label="Oynat">▶</button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar zamanı"><span id="rtime">–</span></div>
 <p class="note" id="rnow" style="margin:8px 0 0;font-size:13px"></p></div>
 
-<h2>Günün önerileri</h2>
-<div class="panel tips" id="tips"></div>
 <h2>Detaylar</h2>
 <div class="dg" id="dg"></div>
 <div hidden><details class="mc" id="mc"><summary>Modelleri karşılaştır</summary>
@@ -431,7 +431,7 @@ function showF(i){if(!lays.length)return;lays.forEach((l,j)=>l.setOpacity(j===i?
 async function radar(){
  if(typeof L==='undefined'){$('rnow').textContent='Radar haritası yüklenemedi (internet bağlantısını kontrol et).';return}
  const c=CITIES[st.city];
- if(!map){map=L.map('map',{zoomControl:true,attributionControl:true}).setView([c[1],c[2]],7);
+ if(!map){map=L.map('map',{zoomControl:true,attributionControl:true,scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false}).setView([c[1],c[2]],7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:11,attribution:'© OpenStreetMap katkıcıları'}).addTo(map);
   L.circleMarker([c[1],c[2]],{radius:5,color:'#173a57',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(map)}
  else map.setView([c[1],c[2]],map.getZoom());
