@@ -145,7 +145,7 @@ const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=x=>x==null||isNaN(x)?'–':(Math.round(x*10)/10).toLocaleString('tr-TR');
-const r0=x=>x==null||isNaN(x)?'–':Math.round(x).toLocaleString('tr-TR');
+const r0=x=>x==null||isNaN(x)?'–':(Math.round(x)||0).toLocaleString('tr-TR');
 const med=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const st={city:0,tab:'temperature_2m',on:[1,1,1],day:-1,data:null,seed:true};
 let store={};try{store=JSON.parse(localStorage.getItem('hava.pwa')||'{}')}catch(e){}
