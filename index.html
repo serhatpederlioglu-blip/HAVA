@@ -304,7 +304,7 @@ function strip(){
   const kind=p>=0.5?'rain':p>=0.1?'drizzle':cl==null?'cloud':cl<30?(night?'moon':'sun'):cl<70?(night?'moonc':'partly'):'cloud';
   out.push(`<div class="hc ${T[k].startsWith(nowS)?'nw':''} ${hr===0&&k!==a?'dd':''}"><span class="ht">${T[k].startsWith(nowS)?'Şimdi':String(hr).padStart(2,'0')}</span>${icon(kind)}<b>${r0(t)}°</b><span class="hp">${p>=0.1?f1(p)+' mm':''}</span></div>`)}
  $('hs').innerHTML=out.join('');$('hs').scrollLeft=0}
-const CV=[['temperature_2m_max','En yüksek','°',3,'def'],['temperature_2m_min','En düşük','°',3,'min'],['precipitation_sum','Yağış',' mm',2,'def'],['wind_gusts_10m_max','Rüzgar hamlesi',' km/s',15,'def']];
+const CV=[['temperature_2m_max','En yüksek','°',3,'def'],['temperature_2m_min','En düşük','°',3,'min'],['precipitation_sum','Yağış',' mm',2,'def'],['wind_gusts_10m_max','Rüzgar',' km/s',15,'def']];
 st.cv=st.cv||'temperature_2m_max';
 function cmp(){if(!st.data)return;const D=st.data.daily,ds=D.time,c=CV.find(x=>x[0]===st.cv);
  $('ctabs').innerHTML=CV.map(x=>`<button data-c="${x[0]}" aria-pressed="${st.cv===x[0]}">${x[1]}</button>`).join('');
@@ -413,7 +413,7 @@ $('refresh').addEventListener('click',()=>radar());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)radar()});
 }
 {
-const SEL='h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
+const SEL='summary,.lg,h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
 const UNIT=/^\(?(km\/s|mm|cm|hpa|°c|%)/i;
 const tc=t=>t.split(/(\s+)/).map(w=>{if(!w.trim()||UNIT.test(w))return w;return w.replace(/^([^A-Za-zÇĞİÖŞÜçğıöşü]*)([a-zçğıöşü])/,(m,p,c)=>p+c.toLocaleUpperCase('tr-TR')).replace(/\/([a-zçğıöşü])/g,(m,c)=>'/'+c.toLocaleUpperCase('tr-TR'))}).join('');
 let busy=false;
