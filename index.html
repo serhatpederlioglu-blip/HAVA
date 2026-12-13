@@ -453,7 +453,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)radar()});
 {
 const SEL='.tp,.dt2 small,.dt2 span,summary,.lg,h1,h2,h3,.tabs button,.mods label,.stats span,.nc,.nhl,.wk,.dn,.wxs,.rx,.note,#rnow,.stp,.xr,.panel li,.panel p,#rtime';
 const UNIT=/^\(?(km\/s|mm|cm|hpa|°c|%|sa$|dk$|km$)/i;
-const tc=t=>t.split(/(\s+)/).map(w=>{if(!w.trim()||UNIT.test(w))return w;return w.replace(/^([^A-Za-zÇĞİÖŞÜçğıöşü]*)([a-zçğıöşü])/,(m,p,c)=>p+c.toLocaleUpperCase('tr-TR')).replace(/\/([a-zçğıöşü])/g,(m,c)=>'/'+c.toLocaleUpperCase('tr-TR'))}).join('');
+const tc=t=>t.split(/(\s+)/).map(w=>{if(!w.trim()||UNIT.test(w))return w;return w.replace(/^([^A-Za-zÇĞİÖŞÜçğıöşü]*)([a-zçğıöşü])/,(m,p,c)=>/[\d']/.test(p)?m:p+c.toLocaleUpperCase('tr-TR')).replace(/\/([a-zçğıöşü])/g,(m,c)=>'/'+c.toLocaleUpperCase('tr-TR'))}).join('');
 let busy=false;
 function fix(){if(busy)return;busy=true;try{document.querySelectorAll(SEL).forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const pe=n.parentElement;if(pe.closest('.u,.rx b,.stats b'))continue;const v=tc(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}})}finally{busy=false}}
 const mo=new MutationObserver(()=>{if(!busy)requestAnimationFrame(fix)});mo.observe(document.body,{childList:true,subtree:true,characterData:true});fix();
