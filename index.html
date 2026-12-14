@@ -124,7 +124,7 @@ header #sub{font-size:15px}
 .tr .cs{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
 .cv{text-align:right}.cv b{display:block;font-size:17px}.cv small{font-size:12px}.cv .ok{color:#2e9d5b}.cv .md{color:#c98a12}.cv .bd{color:var(--acc)}
 .sc{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:0 calc(4.6em + 10px) 0 calc(3.4em + 10px)}
-.chips{margin-top:12px}.chr{display:flex;gap:6px;align-items:center;margin:0 0 6px}.chw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:1;min-width:0}.chl{flex:none;width:2.9em;font-size:12px;font-weight:600;color:#dbe7f2}header .chip{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:3px 6px 3px 4px;font:inherit;font-size:12px;font-weight:600;line-height:1.15;min-height:30px;cursor:pointer;box-shadow:none}header .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip .ic{width:18px;height:18px;flex:none}header .chip.on{background:rgba(255,255,255,.3)}.cht{margin-top:8px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#eef4fa}.tips{padding:4px 16px}.tp{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.tp:last-child{border-bottom:0}.tp .ic{width:38px;height:38px}.tp b{display:block;font-size:16px}.tp span{color:var(--mute);font-size:14px}
+.chips{margin-top:12px}.chr{display:flex;gap:6px;align-items:center;margin:0 0 6px}.chw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:1;min-width:0}.chl{flex:none;width:2.9em;font-size:12px;font-weight:600;color:#dbe7f2}header .chip{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:3px 6px 3px 4px;font:inherit;font-size:12px;font-weight:600;line-height:1.15;min-height:30px;cursor:pointer;box-shadow:none}header .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip .ic{width:18px;height:18px;flex:none}header .chip .ic g[stroke="#5f8fb4"]{stroke:#e3eef7}header .chip.on{background:rgba(255,255,255,.3)}.cht{margin-top:8px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#eef4fa}.tips{padding:4px 16px}.tp{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.tp:last-child{border-bottom:0}.tp .ic{width:38px;height:38px}.tp b{display:block;font-size:16px}.tp span{color:var(--mute);font-size:14px}
 .dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:700px){.dg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .dt2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:112px;display:flex;flex-direction:column}
 .dt2 small{color:var(--mute);font-size:13px}.dt2 b{font-size:26px;font-weight:600;line-height:1.2;margin-top:4px}.dt2 span{font-size:14px;margin-top:auto;color:var(--mute)}
@@ -283,7 +283,7 @@ function render(){
   const hv=(v,kk)=>k<0?null:wv(M.map(m=>{const a=hh[v+'_'+m[0]];return a?a[kk]:null}));
   const t0=hv('temperature_2m',k),f0=hv('apparent_temperature',k),d0=ds[0];
   $('nt').textContent=t0==null?r0(d0.tx)+'°':r0(t0)+'°';
-  $('nc').textContent=d0.wx;$('locn').textContent=c;$('nhl').textContent=`En yüksek ${r0(d0.tx)}°  ·  En düşük ${r0(d0.tn)}°`;
+  $('nc').textContent=d0.wx;$('locn').textContent=c;$('locn').style.fontSize=String(c).length>22?'19px':String(c).length>15?'22px':'';$('nhl').textContent=`En yüksek ${r0(d0.tx)}°  ·  En düşük ${r0(d0.tn)}°`;
   $('nd').innerHTML=[[f0!=null?r0(f0)+'°':r0(d0.fx)+'°','Hissedilen Sıcaklık'],['%'+d0.pop,'Yağış İhtimali'],[(d0.p<0.1?'0':f1(d0.p))+' mm','Yağış Miktarı'],[r0(avgW(0))+' km/s','Ortalama Rüzgar']].map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
   const G={sun:['#1767b5','#3f9be0'],partly:['#215d8f','#4b88b8'],cloud:['#2f4558','#5a7488'],drizzle:['#2b3f52','#4d6579'],rain:['#22313f','#43596d'],snow:['#3f5f7d','#8aa6bf']}[d0.kind]||['#173a57','#2f6c99'];
   const hd=document.querySelector('header');hd.style.setProperty('--h1',G[0]);hd.style.setProperty('--h2',G[1]);
@@ -417,12 +417,12 @@ function locate(){
  if(!navigator.geolocation){$('stamp').textContent='Bu cihaz konum vermiyor, İstanbul gösteriliyor.';setCity(0);$('city').value=0;return}
  if(!store[LOC])empty('Konumun bulunuyor…');
  navigator.geolocation.getCurrentPosition(async p=>{st.note='';
-  const old=CITIES[LOC],nu=[old[0],+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)];const moved=km(old,nu)>3||!store[LOC];
+  const old=CITIES[LOC],nu=[old[0],+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)];const dk=km(old,nu),moved=dk>3||!store[LOC],rename=dk>0.4||moved;const acc=p.coords.accuracy||0;st.note=acc>1500?`Konum yaklaşık (±${f1(acc/1000)} km). Telefon ayarlarında tarayıcı için Kesin Konum açıksa daha doğru olur.`:'';
   CITIES[LOC]=nu;
-  if(moved){try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${nu[1]}&longitude=${nu[2]}&localityLanguage=tr`);const g=await r.json();const n=g.locality||g.city||g.principalSubdivision;if(n)CITIES[LOC][0]='📍 '+n}catch(_){}}
+  if(rename){try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${nu[1]}&longitude=${nu[2]}&localityLanguage=tr`);const g=await r.json();const a=(g.locality||'').replace(/\s+(Mahallesi|Mah\.?|Mh\.?)$/i,''),b=g.city&&g.city!==g.locality?g.city:'';const n=a&&b?`${a}, ${b}`:(a||b||g.principalSubdivision);if(n)CITIES[LOC][0]='📍 '+n}catch(_){}}
   try{localStorage.setItem('hava.loc',JSON.stringify(CITIES[LOC]))}catch(_){}
   fillCities();if(st.city===LOC){setCity(LOC,moved);radarGo()}
- },()=>{if(st.city===LOC){$('city').value=0;setCity(0);radarGo();st.note='Konum izni verilmedi, İstanbul gösteriliyor. Konum iznini telefon ayarlarından açabilirsin.';render()}},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})}
+ },()=>{if(st.city===LOC){$('city').value=0;setCity(0);radarGo();st.note='Konum izni verilmedi, İstanbul gösteriliyor. Konum iznini telefon ayarlarından açabilirsin.';render()}},{enableHighAccuracy:true,timeout:15000,maximumAge:120000})}
 const radarGo=()=>{try{window.__radar&&window.__radar()}catch(_){}};
 $('city').addEventListener('change',e=>{const v=+e.target.value;try{localStorage.setItem('hava.city',v)}catch(_){}st.note='';if(v===LOC){st.city=LOC;setCity(LOC);locate()}else setCity(v)});
 $('refresh').addEventListener('click',()=>setCity(st.city,true));
