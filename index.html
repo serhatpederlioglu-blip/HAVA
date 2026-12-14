@@ -266,6 +266,7 @@ function days(){const D=st.data.daily;return D.time.map((s,i)=>{
  const conf=sc===0?'Yüksek':sc===1?'Orta-yüksek':sc===2?'Orta':'Düşük';
  return {s,i,...dname(s),kind,pe,wet,pop,tx,tn,fx,fn,p,pmin,pmax,sn,gu,gmin:Math.min(...ga.filter(v=>v!=null)),gmax:Math.max(...ga.filter(v=>v!=null)),w,cl,pr,dir,wx,conf}})}
 
+function avgW(i){const hh=st.data.hourly,T=hh.time||[],day=st.data.daily.time[i];let t=0,n=0;T.forEach((x,k)=>{if(!x.startsWith(day))return;const v=wv(M.map(m=>{const a=hh['wind_speed_10m_'+m[0]];return a?a[k]:null}));if(v!=null){t+=v;n++}});return n?t/n:days()[i].w}
 function render(){
  const c=CITIES[st.city][0],ds=days();
  $('stamp').textContent=(st.note?st.note+' ':'')+'Son güncelleme: '+new Date(store[st.city].at).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'});
@@ -282,7 +283,7 @@ function render(){
   const t0=hv('temperature_2m',k),f0=hv('apparent_temperature',k),d0=ds[0];
   $('nt').textContent=t0==null?r0(d0.tx)+'°':r0(t0)+'°';
   $('nc').textContent=d0.wx;$('locn').textContent=c;$('nhl').textContent=`En yüksek ${r0(d0.tx)}°  ·  En düşük ${r0(d0.tn)}°`;
-  $('nd').innerHTML=[[f0!=null?r0(f0)+'°':r0(d0.fx)+'°','Hissedilen'],['%'+d0.pop,'İhtimal'],[(d0.p<0.1?'0':f1(d0.p))+' mm','Yağış'],[r0(d0.gu)+' km/s','Hamle']].map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
+  $('nd').innerHTML=[[f0!=null?r0(f0)+'°':r0(d0.fx)+'°','Hissedilen'],['%'+d0.pop,'İhtimal'],[(d0.p<0.1?'0':f1(d0.p))+' mm','Yağış'],[r0(avgW(0))+' km/s','Rüzgar']].map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
   const G={sun:['#1767b5','#3f9be0'],partly:['#215d8f','#4b88b8'],cloud:['#2f4558','#5a7488'],drizzle:['#2b3f52','#4d6579'],rain:['#22313f','#43596d'],snow:['#3f5f7d','#8aa6bf']}[d0.kind]||['#173a57','#2f6c99'];
   const hd=document.querySelector('header');hd.style.setProperty('--h1',G[0]);hd.style.setProperty('--h2',G[1]);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',G[0])}
