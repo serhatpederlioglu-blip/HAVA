@@ -92,7 +92,7 @@ header #sub{font-size:15px}
 .nt{font-size:clamp(84px,22vw,110px);font-weight:300;line-height:1;letter-spacing:-3px}
 .nc{font-size:20px;font-weight:600;margin-top:2px}.nhl{font-size:16px;color:#dbe7f2;margin-top:2px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.12);border-radius:16px;overflow:hidden;margin-top:18px;backdrop-filter:blur(8px)}
-.stats div{background:rgba(255,255,255,.07);padding:10px 8px;text-align:center}.stats b{display:block;font-size:20px;font-weight:600}.stats span{font-size:12.5px;color:#dbe7f2}
+.stats div{background:rgba(255,255,255,.07);padding:10px 4px;text-align:center}.stats b{white-space:nowrap;letter-spacing:-.01em}.stats b{display:block;font-size:20px;font-weight:600}.stats span{font-size:12px;line-height:1.25;color:#dbe7f2;display:block;margin-top:2px}
 .wk{margin-top:12px;background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px}.wk summary{list-style:none;cursor:pointer;display:block;min-height:44px}.wk summary::-webkit-details-marker{display:none}.wk small{color:#dbe7f2;font-size:13px;display:block}.wkm{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:#dbe7f2}.wkm::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.wk[open] .wkm::after{transform:rotate(-135deg) translateY(-2px)}.wkl{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.15)}.wkl li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}.wkl li:last-child{border-bottom:0}.wkl li span{color:#dbe7f2;white-space:nowrap}.wkl li b{text-align:right;font-weight:600}
 .wk h1{margin:2px 0 0!important;font-size:17px!important;font-weight:600!important;line-height:1.4!important}
 .stp{text-align:center}
@@ -283,7 +283,7 @@ function render(){
   const t0=hv('temperature_2m',k),f0=hv('apparent_temperature',k),d0=ds[0];
   $('nt').textContent=t0==null?r0(d0.tx)+'°':r0(t0)+'°';
   $('nc').textContent=d0.wx;$('locn').textContent=c;$('nhl').textContent=`En yüksek ${r0(d0.tx)}°  ·  En düşük ${r0(d0.tn)}°`;
-  $('nd').innerHTML=[[f0!=null?r0(f0)+'°':r0(d0.fx)+'°','Hissedilen'],['%'+d0.pop,'İhtimal'],[(d0.p<0.1?'0':f1(d0.p))+' mm','Yağış'],[r0(avgW(0))+' km/s','Rüzgar']].map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
+  $('nd').innerHTML=[[f0!=null?r0(f0)+'°':r0(d0.fx)+'°','Hissedilen Sıcaklık'],['%'+d0.pop,'Yağış İhtimali'],[(d0.p<0.1?'0':f1(d0.p))+' mm','Yağış Miktarı'],[r0(avgW(0))+' km/s','Ortalama Rüzgar']].map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
   const G={sun:['#1767b5','#3f9be0'],partly:['#215d8f','#4b88b8'],cloud:['#2f4558','#5a7488'],drizzle:['#2b3f52','#4d6579'],rain:['#22313f','#43596d'],snow:['#3f5f7d','#8aa6bf']}[d0.kind]||['#173a57','#2f6c99'];
   const hd=document.querySelector('header');hd.style.setProperty('--h1',G[0]);hd.style.setProperty('--h2',G[1]);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',G[0])}
@@ -380,7 +380,7 @@ function extras(){const e=store[st.city];if(!e||!st.data)return;const ds=days(),
   if(d.fn<=3)T.push(['frost','Kalın Giyin',`${w} hissedilen sıcaklık ${r0(d.fn)}°'ye kadar düşüyor. Mont, bere ve eldiven iyi olur.`]);
   else if(d.tx<=12)T.push(['cloud','Mont Al',`${w} gün boyu serin, ince bir mont yeterli olur.`]);
   if(d.tn<=1)T.push(['frost','Buzlanma',`${w} sabah sıcaklık ${r0(d.tn)}°'ye iniyor. Köprü, viyadük ve gölgede kalan yollarda dikkatli ol.`]);
-  if(d.gu>=40)T.push(['wind','Sert Rüzgar',`${w} hamleler ${r0(d.gu)} km/s'ye ulaşabilir. Balkondaki hafif eşyaları sabitle, vapur seferlerini kontrol et.`]);
+  if(d.gu>=40)T.push(['wind','Rüzgarlı',`${w} hamleler ${r0(d.gu)} km/s'ye ulaşabilir. Balkondaki hafif eşyaları sabitle, vapur seferlerini kontrol et.`]);
   if(uvs[k]!=null&&uvs[k]>=6)T.push(['sun','Güneş Kremi',`${w} UV indeksi ${f1(uvs[k])}. Güneş kremi ve gözlük kullan.`]);
   if(d.tx>=30)T.push(['sun','Su İç',`${w} sıcaklık ${r0(d.tx)}°'ye çıkıyor. Öğle saatlerinde güneşten uzak dur.`]);
   if(k){const dt=d.tx-d0.tx;if(dt<=-4)T.push(['cloud','Daha Soğuk',`Yarın en yüksek sıcaklık bugünden ${r0(-dt)}° düşük, ${r0(d.tx)}° olacak.`]);else if(dt>=4)T.push(['sun','Isınıyor',`Yarın en yüksek sıcaklık bugünden ${r0(dt)}° yüksek, ${r0(d.tx)}° olacak.`]);
