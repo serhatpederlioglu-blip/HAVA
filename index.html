@@ -45,7 +45,7 @@ h2{font-size:24px;line-height:1.15;margin:36px 0 12px}
 .hi{color:var(--acc)}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--line);margin-top:10px}
 .tag.m{background:#ffe1d9;color:#7a2210}.tag.l{background:var(--acc);color:#fff}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.qaa{font-size:16px;line-height:1.5;padding:12px 14px;background:light-dark(#eef4f9,#1a2c3c);border-radius:12px;min-height:3em}.qaa small{display:block;color:var(--mute);font-size:13px;margin-top:6px}.qaf{display:flex;gap:8px;margin-top:12px}.qaf input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.qaf button{border-radius:10px}.qas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.qas button{min-height:38px;padding:4px 8px;font-size:13px;font-weight:600;border-radius:10px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.qaa{font-size:16px;line-height:1.5;padding:12px 14px;background:light-dark(#eef4f9,#1a2c3c);border-radius:12px;min-height:3em}.qaa small{display:block;color:var(--mute);font-size:13px;margin-top:6px}.qaf{display:flex;gap:8px;margin-top:12px}.qaf input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.qaf button{border-radius:10px}.unk{margin-top:12px;font-size:14px;color:var(--mute)}.unk summary{cursor:pointer;min-height:32px}.unk ul{margin:6px 0;padding-left:18px;color:var(--ink)}.unkb{display:flex;gap:8px}.unkb button{min-height:38px;font-size:14px}.qas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.qas button{min-height:38px;padding:4px 8px;font-size:13px;font-weight:600;border-radius:10px;background:transparent;color:var(--ink);border:1px solid var(--line)}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px;scroll-snap-type:x proximity}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;min-height:38px;padding:0 14px;border:0!important;border-radius:9px;background:transparent;color:var(--mute);font-size:15px;font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -156,8 +156,9 @@ header #sub{font-size:15px}
 <div class="days" id="days"></div>
 <h2>Havaya Sor</h2>
 <div class="panel qa"><div class="qaa" id="qaa">Bir soru seç ya da kendin yaz.</div>
-<form class="qaf" id="qaf"><input id="qai" type="text" enterkeyhint="send" autocomplete="off" placeholder="Örneğin: Kadıköy'de Yarın Sabah Yağmur Var Mı?" aria-label="Sorun"><button type="submit">Sor</button></form>
-<div class="qas" id="qas"></div></div>
+<form class="qaf" id="qaf"><input id="qai" type="text" enterkeyhint="send" autocomplete="off" placeholder="Örneğin: Yarın Akşam Yağmur Var Mı?" aria-label="Sorun"><button type="submit">Sor</button></form>
+<div class="qas" id="qas"></div>
+<details class="unk" id="unk" hidden><summary>Anlamadığı Sorular (<span id="unkn">0</span>)</summary><ul id="unkl"></ul><div class="unkb"><button type="button" id="unkc">Listeyi Kopyala</button><button type="button" class="ghost" id="unkx">Temizle</button></div></details></div>
 <div id="stash" hidden><div class="dxs" id="dxs"><div class="dxt" id="hh2"></div><div class="hs" id="hs"></div></div></div>
 
 
@@ -435,7 +436,7 @@ const ro=new ResizeObserver(draw);ro.observe($('ch'));
 let c0=LOC;try{const v=localStorage.getItem('hava.city');if(v!=null&&!isNaN(+v))c0=+v}catch(e){}
 st.city=c0;fillCities();setCity(c0);if(c0===LOC)locate();
 {
-const QS=['Yağmur kaçta başlar?','Yağmur ne zaman durur?','Yarın hava nasıl?','Ne giymeliyim?','Bu akşam hava nasıl?','Hafta sonu nasıl?','Kadıköy\'de yarın sabah yağmur var mı?','Beşiktaş\'ta akşam hava nasıl?'];
+const QS=['Yağmur kaçta başlar?','Yağmur ne zaman durur?','Yarın hava nasıl?','Ne giymeliyim?','Bu akşam hava nasıl?','Hafta sonu nasıl?','Yarın koşuya çıkabilir miyim?','Kadıköy\'de yarın sabah yağmur var mı?'];
 $('qas').innerHTML=QS.map(q=>`<button type="button">${q}</button>`).join('');
 const nowIst=()=>new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).replace(' ','T').slice(0,16);
 const hm=t=>t.slice(11,16);
@@ -508,7 +509,7 @@ function winOf(s){const h=s.match(/saat\s*(\d{1,2})(?:[:.](\d{2}))?/);if(h){cons
 function aRainWin(di,W){const day=st.data.daily.time[di];if(!day)return 'Bu gün için tahmin yok. Uygulama 6 günü gösteriyor.';
  const pd=x=>String(x).padStart(2,'0');const base=new Date(day+'T00:00:00');const at=h=>{const t=new Date(base);t.setHours(h);return `${t.getFullYear()}-${pd(t.getMonth()+1)}-${pd(t.getDate())}T${pd(t.getHours())}:00`};
  const A=at(W.a),B=at(W.b),rng=`${pd(W.a%24)}:00–${pd(W.b%24)}:00`;
- const L=(di===0?'bugün':di===1?`yarın (${days()[di].gf})`:days()[di].gf)+' '+W.nm;
+ const L=/sonra|birazdan|şu an|içinde/.test(W.nm)?W.nm:(di===0?'bugün':di===1?`yarın (${days()[di].gf})`:days()[di].gf)+' '+W.nm;
  const S=rainSeries().filter(x=>x[0]>=A&&x[0]<B),wet=S.filter(x=>x[1]>=0.3),tot=S.reduce((a,x)=>a+x[1]*x[2]/60,0);
  // model agreement from hourly runs
  const hh=st.data.hourly,T=hh.time||[],ks=T.map((t,k)=>[t,k]).filter(([t])=>t>=A&&t<B).map(x=>x[1]);
@@ -518,44 +519,166 @@ function aRainWin(di,W){const day=st.data.daily.time[di];if(!day)return 'Bu gün
  if(wet.length){const f=wet[0][0],l=wet[wet.length-1];return `Evet, ${L} (${rng}) ${w} bekleniyor. ${f>A?`Saat ${hm(f)} civarında başlıyor`:'Bu saatlerde yağış sürüyor'}, toplam ${f1(tot)} mm. ${ag}`+src({fine:S[0]&&S[0][2]===15})}
  const nx=spans(day).find(p=>p.start>=B||p.end>A);const tail=nx&&!(nx.start<B&&nx.end>A)?` Aynı gün yağış saat ${hm(nx.start)} civarında ${nx.start>=B?'başlıyor':'başlayıp '+hm(nx.end)+' civarında bitiyor'}.`:'';
  return `${yes.length&&yes.length<avail?'Büyük ihtimalle hayır':'Hayır'}, ${L} (${rng}) ${w} beklenmiyor.${tail} ${ag}`+src({fine:S[0]&&S[0][2]===15})}
-function answer(q){if(!st.data)return 'Veriler henüz yüklenmedi, birazdan tekrar dene.';
- const s=q.toLocaleLowerCase('tr-TR');
- let di=/yarın/.test(s)?1:/öbür gün|ertesi gün/.test(s)?2:0;
- let gi=-1,gl=0;GUNF.forEach((g,k)=>{const x=g.toLocaleLowerCase('tr-TR');if(s.includes(x)&&x.length>gl){gi=k;gl=x.length}});
- {const AY=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];const dm=s.match(/(\d{1,2})\s*(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/);if(dm){const k=days().findIndex(d=>d.d===+dm[1]&&d.t.getMonth()===AY.indexOf(dm[2]));if(k>=0)di=k}}
- if(gi>=0){const k=days().findIndex(d=>d.t.getDay()===gi);if(k>=0)di=k}
- if(/(^|\s)kar(\s|$|ı|l)/.test(s))return aSnow();
- const rainy=/yağmur|yağış|sağanak|çisenti/.test(s);
- const W=winOf(s);if(W&&W.nm==='gece'&&di===0){const h=+nowIst().slice(11,13);if(h<6){W.a=h;W.b=6}}if(/rüzgar|fırtına|lodos|poyraz|esiyor|esecek/.test(s)){let x=aWind(di,W);const dd=days()[di]&&dir8(days()[di].dir||0);if(/lodos/.test(s))x=(['G','GB'].includes(dd)?'Evet, lodos bekleniyor. ':'Hayır, lodos beklenmiyor. ')+x;else if(/poyraz/.test(s))x=(['K','KD'].includes(dd)?'Evet, poyraz bekleniyor. ':'Hayır, poyraz beklenmiyor. ')+x;return x}if((rainy||/şemsiye/.test(s))&&W)return aRainWin(di,W);
- if(rainy&&di>0&&/dur|bit|din|kesil|geç|başla|kaçta|ne zaman|saat|gel|yağacak mı|var mı/.test(s))return aRainDay(di);
- if(rainy&&/dur|bit|din|kesil|geç/.test(s))return aRainStop();
- if(rainy&&/başla|kaçta|ne zaman|gel|yağacak mı|var mı/.test(s)&&di===0)return aRainStart();
- if(/şemsiye/.test(s)){const d=days()[di];return d.pop>=50||d.p>=1?`Evet, ${di?'yarın':'bugün'} şemsiye al. Yağış ihtimali %${d.pop}.`+(di===0?' '+aRainStart():''):`Gerek yok gibi. ${di?'Yarın':'Bugün'} yağış ihtimali %${d.pop}.`}
- if(/giy|mont|kaban|üşü|ceket/.test(s))return aWear(Math.min(di,1));
- if(/hafta ?sonu/.test(s))return aWeekend();
- const hm2=s.match(/saat\s*(\d{1,2})/);if(hm2){const h=Math.min(23,+hm2[1]);return aHour(h,h,di)}
- const parts=[[/sabah/,7,10],[/öğle/,12,14],[/akşam/,18,21],[/gece/,22,23]];for(const [re,a,b] of parts)if(re.test(s))return aHour(a,b,di);
-
- if(rainy){const d=days()[di];return `${di===0?'Bugün':di===1?'Yarın':d.gf} yağış ihtimali %${d.pop}${d.p>=0.1?`, toplam ${f1(d.p)} mm`:''}.`+(di===0?' '+aRainStart():'')}
- if(/nasıl|hava|derece|sıcak|soğuk/.test(s)||di)return aDay(di);
- return 'Bunu anlayamadım. Yağmurun başlama ya da bitme saati, belli bir saatte hava, yarın, hafta sonu, kar, rüzgar ya da ne giymen gerektiğini sorabilirsin. Soruna İstanbul ilçesi de ekleyebilirsin.'}
-const ILCE='Adalar 40.876 29.091|Arnavutköy 41.185 28.740|Ataşehir 40.983 29.127|Avcılar 40.979 28.721|Bağcılar 41.039 28.856|Bahçelievler 41.000 28.862|Bakırköy 40.980 28.873|Başakşehir 41.093 28.802|Bayrampaşa 41.046 28.912|Beşiktaş 41.043 29.007|Beykoz 41.134 29.092|Beylikdüzü 40.982 28.640|Beyoğlu 41.037 28.977|Büyükçekmece 41.021 28.585|Çatalca 41.143 28.461|Çekmeköy 41.035 29.177|Esenler 41.043 28.876|Esenyurt 41.029 28.673|Eyüpsultan 41.048 28.934|Eyüp 41.048 28.934|Fatih 41.019 28.940|Gaziosmanpaşa 41.064 28.912|Güngören 41.022 28.873|Kadıköy 40.991 29.027|Kağıthane 41.081 28.973|Kartal 40.889 29.190|Küçükçekmece 41.000 28.780|Maltepe 40.935 29.155|Pendik 40.877 29.235|Sancaktepe 41.003 29.231|Sarıyer 41.167 29.050|Silivri 41.074 28.247|Sultanbeyli 40.968 29.262|Sultangazi 41.106 28.867|Şile 41.176 29.613|Şişli 41.060 28.987|Tuzla 40.816 29.300|Ümraniye 41.016 29.124|Üsküdar 41.023 29.015|Zeytinburnu 40.994 28.904'.split('|').map(x=>{const [n,a,b]=x.split(' ');return [n,+a,+b]});
-const fold=x=>x.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâî]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i'}[c]));
-const findIlce=q=>{const f=' '+fold(q).replace(/[^a-z0-9]+/g,' ')+' ';let best=null;for(const c of ILCE){const k=fold(c[0]);if(new RegExp('\\s'+k+'(\\s|da|de|ta|te|in|un|ın|ün|nin|nun|e|a|ye|ya)?').test(f)&&(!best||k.length>fold(best[0]).length))best=c}return best};
+const fold=x=>x.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'}[c]));
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+// weather words (fuzzy targets) and protected everyday words (exact only)
+const LEXW='yağmur yağış yağacak yağar yağıyor yağmıyor sağanak çisenti şemsiye rüzgar rüzgarlı fırtına lodos poyraz sabah öğle öğleden akşam gece yarın bugün öbür hafta sonu sıcaklık derece soğuk sıcak giymeliyim giyeyim giyinmeli mont kaban ceket hava nasıl saat başlar başlayacak durur duracak biter bitecek dinecek kesilecek ıslanır güneş güneşli bulut bulutlu kapalı açacak sisli nemli ayaz buzlanma koşu yürüyüş bisiklet piknik çamaşır araba yıkamak vapur deniz doğar doğumu batar batımı kalitesi kirlilik şimdi birazdan dakika kaçta zaman pazartesi salı çarşamba perşembe cuma cumartesi pazar ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık'.split(' ');
+const LEXP='aksar aksama aksak aydınlık hala soru bakar kalır sanki sonra yarım durum durumu güney gene olur olacak olacakmı için kadar var yok nerede neden bence kesin kartal maltepe'.split(' ');
+const LEXWF=LEXW.map(fold),LEXPF=LEXP.map(fold);
+function canon(q){return q.toLocaleLowerCase('tr-TR').split(/(\s+)/).map(tok=>{const m=tok.match(/^([^a-z0-9çğıöşüâîû]*)([a-z0-9çğıöşüâîû]+)(.*)$/);if(!m)return tok;const [,pre,w,post]=m,f=fold(w);
+  if(f.length<4||/^\d/.test(f))return tok;
+  if(LEXWF.some(k=>f.startsWith(k))||LEXPF.some(k=>f.startsWith(k)))return tok;
+  let best=null,bd=9;LEXWF.forEach((k,i)=>{if(k.length<4||k[0]!==f[0]&&lev(f.slice(0,k.length),k)>1)return;const tol=k.length>=7?2:1;
+   for(const L of [k.length-1,k.length,k.length+1]){if(L>f.length||L<3)continue;const d=lev(f.slice(0,L),k);if(d<=tol&&(d<bd||(d===bd&&k.length>best[0].length))){bd=d;best=[k,L]}}});
+  if(!best)return tok;return pre+best[0]+f.slice(best[1])+post}).join('')}
+// ---- places: districts, neighbourhoods, cities
+const PL=('Adalar 40.876 29.091|Arnavutköy 41.185 28.740|Ataşehir 40.983 29.127|Avcılar 40.979 28.721|Bağcılar 41.039 28.856|Bahçelievler 41.000 28.862|Bakırköy 40.980 28.873|Başakşehir 41.093 28.802|Bayrampaşa 41.046 28.912|Beşiktaş 41.043 29.007|Beykoz 41.134 29.092|Beylikdüzü 40.982 28.640|Beyoğlu 41.037 28.977|Büyükçekmece 41.021 28.585|Çatalca 41.143 28.461|Çekmeköy 41.035 29.177|Esenler 41.043 28.876|Esenyurt 41.029 28.673|Eyüpsultan 41.048 28.934|Eyüp 41.048 28.934|Fatih 41.019 28.940|Gaziosmanpaşa 41.064 28.912|Güngören 41.022 28.873|Kadıköy 40.991 29.027|Kağıthane 41.081 28.973|Kartal 40.889 29.190|Küçükçekmece 41.000 28.780|Maltepe 40.935 29.155|Pendik 40.877 29.235|Sancaktepe 41.003 29.231|Sarıyer 41.167 29.050|Silivri 41.074 28.247|Sultanbeyli 40.968 29.262|Sultangazi 41.106 28.867|Şile 41.176 29.613|Şişli 41.060 28.987|Tuzla 40.816 29.300|Ümraniye 41.016 29.124|Üsküdar 41.023 29.015|Zeytinburnu 40.994 28.904'
+ +'|Moda 40.982 29.026|Bostancı 40.958 29.095|Caddebostan 40.967 29.064|Suadiye 40.960 29.080|Erenköy 40.970 29.075|Göztepe 40.977 29.061|Kozyatağı 40.973 29.101|Acıbadem 41.003 29.045|Kuzguncuk 41.035 29.032|Çengelköy 41.051 29.051|Kandilli 41.072 29.057|Kavacık 41.090 29.088|Anadolu Kavağı 41.172 29.088|Rumeli Kavağı 41.181 29.073|Kilyos 41.250 29.027|Tarabya 41.137 29.057|Yeniköy 41.121 29.067|İstinye 41.113 29.058|Emirgan 41.104 29.055|Etiler 41.081 29.031|Levent 41.082 29.011|Maslak 41.112 29.020|Ortaköy 41.047 29.027|Nişantaşı 41.050 28.994|Mecidiyeköy 41.067 28.995|Taksim 41.037 28.985|Karaköy 41.022 28.977|Eminönü 41.017 28.971|Sultanahmet 41.006 28.977|Balat 41.029 28.947|Kumkapı 41.003 28.963|Florya 40.976 28.786|Yeşilköy 40.960 28.820|Ataköy 40.979 28.851|Halkalı 41.033 28.789|Büyükada 40.857 29.120|Heybeliada 40.879 29.094|Kınalıada 40.910 29.051|Burgazada 40.881 29.067|Dudullu 41.020 29.157|Kurtköy 40.912 29.297|Sabiha Gökçen 40.898 29.309|İstanbul Havalimanı 41.262 28.742'
+ +'|İstanbul 41.01 28.98|Ankara 39.93 32.86|İzmir 38.42 27.14|Bursa 40.19 29.06|Antalya 36.89 30.71|Trabzon 41.00 39.72|Eskişehir 39.78 30.52|Erzurum 39.90 41.27|Kocaeli 40.77 29.92|İzmit 40.77 29.92|Sakarya 40.78 30.40|Tekirdağ 40.98 27.51|Edirne 41.68 26.56|Kırklareli 41.73 27.22|Çanakkale 40.15 26.41|Balıkesir 39.65 27.88|Yalova 40.65 29.27|Bolu 40.74 31.61|Düzce 40.84 31.16|Zonguldak 41.45 31.79|Samsun 41.29 36.33|Ordu 40.98 37.88|Rize 41.02 40.52|Konya 37.87 32.49|Kayseri 38.73 35.48|Adana 37.00 35.32|Mersin 36.81 34.64|Gaziantep 37.07 37.38|Diyarbakır 37.91 40.24|Van 38.49 43.38|Malatya 38.35 38.31|Denizli 37.78 29.09|Muğla 37.22 28.36|Bodrum 37.03 27.43|Marmaris 36.85 28.27|Fethiye 36.62 29.12|Alanya 36.54 32.00|Kuşadası 37.86 27.26|Çeşme 38.32 26.30|Ayvalık 39.32 26.69|Uludağ 40.10 29.12|Kartepe 40.68 30.03|Sapanca 40.69 30.27|Abant 40.61 31.28|Kapadokya 38.64 34.83|Nevşehir 38.62 34.71|Sivas 39.75 37.02|Kars 40.60 43.10|Hatay 36.20 36.16|Manisa 38.61 27.43|Aydın 37.84 27.85|Afyon 38.76 30.54|Kütahya 39.42 29.98|Isparta 37.76 30.55|Karabük 41.20 32.62|Kastamonu 41.38 33.78|Sinop 42.03 35.15|Amasya 40.65 35.83|Tokat 40.31 36.55|Çorum 40.55 34.95|Giresun 40.91 38.39|Artvin 41.18 41.82'
+).split('|').map(x=>{const p=x.split(' '),b=+p.pop(),a=+p.pop();return [p.join(' '),a,b]});
+const SUF='(?:da|de|ta|te|dan|den|tan|ten|in|un|nin|nun|nın|nün|e|a|ye|ya|deki|daki|teki|taki)?';
+const findIlce=q=>{const f=' '+fold(q).replace(/[^a-z0-9]+/g,' ')+' ',toks=f.trim().split(' ');let best=null,bs=-1;
+ for(const c of PL){const k=fold(c[0]);let sc=-1;
+  if(new RegExp(' '+k+SUF+' ').test(f))sc=100+k.length;
+  else if(!k.includes(' ')&&k.length>=5){const tol=k.length>=8?2:1;for(const t of toks){if(t[0]!==k[0]||t.length<k.length-1)continue;for(const L of [k.length-1,k.length,k.length+1]){if(L>t.length)continue;if(lev(t.slice(0,L),k)<=tol&&new RegExp('^'+SUF+'$').test(t.slice(L))&&!LEXWF.some(w=>t.startsWith(w))){sc=Math.max(sc,k.length);break}}}}
+  if(sc>bs){bs=sc;best=c}}
+ return bs>=0?best:null};
+// ---- parsing day and time window
+const GF=['pazar','pazartesi','sali','carsamba','persembe','cuma','cumartesi'];
+const AYF=['ocak','subat','mart','nisan','mayis','haziran','temmuz','agustos','eylul','ekim','kasim','aralik'];
+function parseDay(F){let di=null;
+ const dm=F.match(/(\d{1,2})\s*(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)/);if(dm){const k=days().findIndex(d=>d.d===+dm[1]&&d.t.getMonth()===AYF.indexOf(dm[2]));di=k>=0?k:-1}
+ if(di==null){let gi=-1,gl=0;GF.forEach((g,k)=>{if(new RegExp('\\b'+g).test(F)&&g.length>gl){gi=k;gl=g.length}});if(gi>=0){const k=days().findIndex(d=>d.t.getDay()===gi);di=k>=0?k:-1}}
+ if(di==null){if(/\byarin/.test(F))di=1;else if(/obur gun|ertesi gun|yarindan sonra/.test(F))di=2;else if(/\bbugun|\bbu (sabah|aksam|gece|ogle)|\bsimdi|\bsu an/.test(F))di=0}
+ return di}
+const NUM={bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,yedi:7,sekiz:8,dokuz:9,on:10,yarim:.5};
+function parseWin(F,di){const h0=+nowIst().slice(11,13);
+ const rel=F.match(/(\d+|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yarim)\s*saat\s*sonra/);if(rel){const n0=NUM[rel[1]]??+rel[1];if(n0<1)return {di:0,W:{nm:'yarım saat içinde',a:h0,b:h0+1}};const n=Math.round(n0);return {di:0,W:{nm:`${n} saat sonra`,a:h0+n,b:h0+n+1}}}
+ if(/birazdan|dakika sonra|az sonra|yarim saat/.test(F))return {di:0,W:{nm:'birazdan',a:h0,b:h0+2}};
+ if(/\bsimdi|\bsu an|\bsu sira|anlik/.test(F))return {di:0,W:{nm:'şu an',a:h0,b:h0+1}};
+ const pm=/ogleden sonra|aksam|ikindi/.test(F);
+ let hh=F.match(/saat\s*(\d{1,2})(?:[:.]\d{2})?/)||F.match(/\b(\d{1,2})(?:[:.]\d{2})?\s*['’]?\s*(?:te|ta|de|da)\b/);
+ if(hh){let x=Math.min(23,+hh[1]);if((pm&&x<12)||(x>=1&&x<=6&&!/sabah|gece/.test(F)))x+=12;return {di,W:{nm:`saat ${String(x).padStart(2,'0')}:00 civarında`,a:x,b:x+1}}}
+ const P=[[/ogleden sonra|ikindi/,'öğleden sonra',14,18],[/sabah/,'sabah',6,11],[/ogle/,'öğle',11,14],[/aksam/,'akşam',18,22],[/gece/,'gece',22,30],[/gunduz|gun boyu/,'gündüz',7,18]];
+ for(const [re,nm,a,b] of P)if(re.test(F)){if(nm==='gece'&&(di==null||di===0)&&h0<6)return {di:0,W:{nm,a:h0,b:6}};return {di,W:{nm,a,b}}}
+ return {di,W:null}}
+// ---- window helpers
+const pd2=x=>String(x).padStart(2,'0');
+function winAt(di,h){const day=st.data.daily.time[di],t=new Date(day+'T00:00:00');t.setHours(h);return `${t.getFullYear()}-${pd2(t.getMonth()+1)}-${pd2(t.getDate())}T${pd2(t.getHours())}:00`}
+function winKs(di,W){const T=st.data.hourly.time||[],A=winAt(di,W.a),B=winAt(di,W.b);return T.map((t,k)=>[t,k]).filter(([t])=>t>=A&&t<B).map(x=>x[1])}
+const hvAt=(v,k)=>{const hh=st.data.hourly;return wv(M.map(m=>{const a=hh[v+'_'+m[0]];return a?a[k]:null}),v.includes('temperature')?(+((hh.time[k]||'T00').slice(11,13))<9?'min':'def'):'def')};
+const dNm=(di,W)=>(di===0?'bugün':di===1?`yarın (${days()[1].gf})`:days()[di].gf)+(W?' '+W.nm:'');
+const DN=(di,W)=>W&&/sonra|birazdan|şu an/.test(W.nm)?cap(W.nm):cap(dNm(di,W));
+const NODAY='Bu gün için tahmin yok. Uygulama 6 günü gösteriyor.';
+function aHourW(di,W){const ks=winKs(di,W);if(!ks.length)return 'O saat için tahmin bulamadım.';
+ const t=ks.map(k=>hvAt('temperature_2m',k)),f=ks.map(k=>hvAt('apparent_temperature',k)),p=ks.reduce((a,k)=>a+Math.max(0,hvAt('precipitation',k)||0),0),g=Math.max(...ks.map(k=>hvAt('wind_gusts_10m',k)||0)),w=ks.reduce((a,k)=>a+(hvAt('wind_speed_10m',k)||0),0)/ks.length,cl=ks.reduce((a,k)=>a+(hvAt('cloud_cover',k)||0),0)/ks.length;
+ const sky=p>=1?'yağışlı':p>=0.2?'hafif yağışlı':cl<30?'açık':cl<70?'parçalı bulutlu':'kapalı';const tn=Math.min(...t),tx=Math.max(...t);
+ return `${DN(di,W)} hava ${sky}. Sıcaklık ${r0(tn)===r0(tx)?r0(tn)+'°':r0(tn)+'° ile '+r0(tx)+'° arası'}, hissedilen ${r0(Math.min(...f))}°.${p>=0.1?` Toplam ${f1(p)} mm yağış bekleniyor.`:' Yağış beklenmiyor.'} Rüzgar ortalama ${r0(w)} km/s${g>=40?`, hamleler ${r0(g)} km/s`:''}.`}
+function aTemp(di,W){if(W)return aHourW(di,W);const d=days()[di];if(!d)return NODAY;
+ const now=di===0?`Şu an ${r0(hvAt('temperature_2m',Math.max(0,(st.data.hourly.time||[]).findIndex(t=>t.startsWith(nowIst().slice(0,13))))))}°. `:'';
+ return `${now}${cap(dNm(di))} en düşük ${r0(d.tn)}°, en yüksek ${r0(d.tx)}°. Hissedilen ${r0(d.fn)}° ile ${r0(d.fx)}° arasında.`}
+function aSky(di,W){const d=days()[di];if(!d)return NODAY;let w=W;if(!w){const h0=+nowIst().slice(11,13);w={nm:'gündüz',a:di===0?Math.max(8,h0):8,b:17};if(w.a>=w.b)w={nm:'gece',a:h0,b:h0+6}}
+ const ks=winKs(di,w);if(!ks.length)return 'O zaman için bulut bilgisi yok.';const cl=ks.map(k=>hvAt('cloud_cover',k)||0),av=cl.reduce((a,b)=>a+b,0)/cl.length,sunny=cl.filter(c=>c<40).length,p=ks.reduce((a,k)=>a+Math.max(0,hvAt('precipitation',k)||0),0);
+ const L=DN(di,w);if(p>=0.5)return `Hayır, ${L.toLocaleLowerCase('tr-TR')} yağışlı ve kapalı görünüyor (bulutluluk %${r0(av)}).`;
+ if(av<30)return `Evet, ${L.toLocaleLowerCase('tr-TR')} açık ve güneşli görünüyor (bulutluluk %${r0(av)}).`;
+ if(av<70)return `Kısmen. ${L} parçalı bulutlu, güneş ara ara görünür (bulutluluk %${r0(av)}${sunny?`, ${sunny} saat açık`:''}).`;
+ return `Pek değil. ${L} büyük ölçüde kapalı (bulutluluk %${r0(av)}).`}
+function detDay(di,k){const e=store[st.city],D=e&&e.det&&e.det.daily;return D&&D[k]?D[k][di]:null}
+function aSunTimes(di){const r=detDay(di,'sunrise'),s=detDay(di,'sunset');if(!r)return 'Gün doğumu bilgisi yalnızca ilk 3 gün için var.';const dl=detDay(di,'daylight_duration');
+ return `${cap(dNm(di))} gün doğumu ${r.slice(11,16)}, gün batımı ${s.slice(11,16)}.${dl?` Gün ışığı ${Math.floor(dl/3600)} sa ${Math.round(dl%3600/60)} dk.`:''}`}
+function aUV(di){const u=detDay(di,'uv_index_max');if(u==null)return 'UV bilgisi yalnızca ilk 3 gün için var.';const l=u<=2?'düşük':u<=5?'orta':u<=7?'yüksek':u<=10?'çok yüksek':'aşırı';return `${cap(dNm(di))} en yüksek UV indeksi ${f1(u)} (${l}). ${u>=3?'Öğle saatlerinde güneş kremi kullan.':'Güneş kremine pek gerek yok.'}`}
+function aAqi(){const e=store[st.city],q=e&&e.aq&&e.aq.current;if(!q||q.european_aqi==null)return 'Bu konum için hava kalitesi bilgisi yok.';const v=q.european_aqi,l=v<=20?'iyi':v<=40?'makul':v<=60?'orta':v<=80?'kötü':v<=100?'çok kötü':'son derece kötü';
+ return `Şu an hava kalitesi indeksi ${r0(v)} (${l}).${q.pm2_5!=null?` İnce partikül (PM2,5) ${r0(q.pm2_5)} µg/m³.`:''} ${v>60?'Dışarıda uzun süre spor yapmaktan kaçın.':'Dışarıda vakit geçirmek için sorun yok.'}`}
+function aHum(di){const e=store[st.city],c=e&&e.det&&e.det.current;const m=wv(dall('relative_humidity_2m_mean',di));
+ if(di===0&&c&&c.relative_humidity_2m!=null)return `Şu an nem %${r0(c.relative_humidity_2m)}${c.dew_point_2m!=null?`, çiy noktası ${r0(c.dew_point_2m)}°`:''}.${m!=null?` Gün ortalaması %${r0(m)}.`:''}`;
+ return m!=null?`${cap(dNm(di))} ortalama nem %${r0(m)}.`:'Nem bilgisi yok.'}
+function aFog(di){const e=store[st.city],c=e&&e.det&&e.det.current;if(di===0&&c&&c.visibility!=null){const v=c.visibility;return v<1000?`Evet, şu an sis var. Görüş ${f1(v/1000)} km.`:v<5000?`Şu an pus var. Görüş ${f1(v/1000)} km.`:`Şu an sis yok, görüş ${v>=10000?'10 km\'den fazla':f1(v/1000)+' km'}.`}
+ return 'Sis tahmini yalnızca şu anki görüş mesafesi için var. Başka gün için tahmin veremiyorum.'}
+function aFrost(di){const d=days()[di];if(!d)return NODAY;return d.tn<=0?`Evet, ${dNm(di)} gece sıcaklık ${r0(d.tn)}°'ye iniyor. Don ve buzlanma olabilir, yollarda dikkatli ol.`:d.tn<=2?`Olabilir. ${cap(dNm(di))} en düşük ${r0(d.tn)}°. Köprü ve gölgede kalan yollarda buzlanma görülebilir.`:`Hayır, ${dNm(di)} en düşük ${r0(d.tn)}°, don beklenmiyor.`}
+function bestHours(di,a,b){const ks=winKs(di,{a,b});const ok=ks.filter(k=>(hvAt('precipitation',k)||0)<0.1&&(hvAt('wind_gusts_10m',k)||0)<40);if(!ok.length)return '';
+ let bs=0,bl=0,cs=0,cl=0;ok.forEach((k,i)=>{if(i&&k===ok[i-1]+1)cl++;else{cs=i;cl=1}if(cl>bl){bl=cl;bs=cs}});const s=st.data.hourly.time[ok[bs]],e=st.data.hourly.time[ok[bs+bl-1]];return `${s.slice(11,16)}–${pd2((+e.slice(11,13)+1)%24)}:00`}
+function aAct(di,W,what){const d=days()[di];if(!d)return NODAY;const h0=+nowIst().slice(11,13);const w=W||{nm:'',a:di===0?Math.max(7,h0):8,b:20};if(w.a>=w.b)return 'Bugün için gün ışığı kaldı gibi, yarını sorabilirsin.';
+ const ks=winKs(di,w);if(!ks.length)return 'O zaman için tahmin yok.';const p=ks.reduce((a,k)=>a+Math.max(0,hvAt('precipitation',k)||0),0),g=Math.max(...ks.map(k=>hvAt('wind_gusts_10m',k)||0)),f=Math.min(...ks.map(k=>hvAt('apparent_temperature',k)));
+ const bad=[];if(p>=0.5)bad.push(`yağış var (${f1(p)} mm)`);if(g>=45)bad.push(`rüzgar sert (hamle ${r0(g)} km/s)`);if(f<=0)bad.push(`çok soğuk (hissedilen ${r0(f)}°)`);
+ const bh=bestHours(di,w.a,w.b),L=DN(di,W);
+ if(!bad.length)return `Evet, ${what} için uygun. ${L} yağış beklenmiyor, hissedilen en düşük ${r0(f)}°.${f<8?' Sıkı giyin.':''}`;
+ return `${bad.length>1||p>=2?'Pek uygun değil':'Dikkatli ol'}: ${L.toLocaleLowerCase('tr-TR')} ${bad.join(', ')}.${bh?` En uygun aralık ${bh}.`:''}`}
+function aLaundry(di){const ds=days(),d=ds[di];if(!d)return NODAY;const n=ds[di+1];const ks=winKs(di,{a:8,b:18});const cl=ks.reduce((a,k)=>a+(hvAt('cloud_cover',k)||0),0)/Math.max(ks.length,1),w=ks.reduce((a,k)=>a+(hvAt('wind_speed_10m',k)||0),0)/Math.max(ks.length,1);
+ if(d.p>=0.5||d.pop>=50)return `Hayır, ${dNm(di)} yağış ihtimali %${d.pop}. Çamaşırı içeride kurut.`;
+ const good=cl<50||w>=12;return `${good?'Evet':'Kurur ama yavaş'}. ${cap(dNm(di))} yağış beklenmiyor, bulutluluk %${r0(cl)}, rüzgar ortalama ${r0(w)} km/s.${n&&n.pop>=50?` Yarın yağış var, akşam topla.`:''}`}
+function aCar(){const ds=days();for(let i=0;i<ds.length-1;i++){if(ds[i].p<0.3&&ds[i].pop<30&&ds[i+1].p<0.3&&ds[i+1].pop<40)return `Araba yıkamak için en uygun gün ${dNm(i)}. O gün ve ertesi gün yağış beklenmiyor.`}
+ const i=ds.reduce((b,d,k)=>d.pop<ds[b].pop?k:b,0);return `Önümüzdeki günlerde iki gün üst üste kuru bir aralık görünmüyor. En az yağışlı gün ${dNm(i)} (yağış ihtimali %${ds[i].pop}).`}
+function aExt(F){const ds=days(),pick=(f,c)=>ds.reduce((b,d)=>c(f(d),f(b))?d:b);
+ if(/en sicak/.test(F)){const d=pick(d=>d.tx,(a,b)=>a>b);return `En sıcak gün ${d.gf}, ${r0(d.tx)}°.`}
+ if(/en soguk/.test(F)){const d=pick(d=>d.tn,(a,b)=>a<b);return `En soğuk gün ${d.gf}, gece ${r0(d.tn)}°'ye iniyor.`}
+ if(/en yagisli|en cok yagis/.test(F)){const d=pick(d=>d.p,(a,b)=>a>b);return d.p<0.1?'Önümüzdeki günlerde yağış beklenmiyor.':`En yağışlı gün ${d.gf}, ${f1(d.p)} mm (ihtimal %${d.pop}).`}
+ const d=pick(d=>d.gu,(a,b)=>a>b);return `En rüzgarlı gün ${d.gf}, hamleler ${r0(d.gu)} km/s.`}
+function aWeek(){return days().map((d,i)=>`${i===0?'Bugün':i===1?'Yarın':d.gf}: ${d.wx.toLocaleLowerCase('tr-TR')}, ${r0(d.tn)}°/${r0(d.tx)}°, yağış %${d.pop}`).join('<br>')}
+function aWearX(di,W){const d=days()[di];if(!d)return NODAY;let fmin=d.fn,fmax=d.fx,p=d.p,pop=d.pop,g=d.gu;if(W){const ks=winKs(di,W);if(ks.length){const f=ks.map(k=>hvAt('apparent_temperature',k));fmin=Math.min(...f);fmax=Math.max(...f);p=ks.reduce((a,k)=>a+Math.max(0,hvAt('precipitation',k)||0),0);pop=p>=0.3?60:0;g=Math.max(...ks.map(k=>hvAt('wind_gusts_10m',k)||0))}}
+ const w=[];if(fmin<=0)w.push('kalın mont, bere, atkı ve eldiven');else if(fmin<=6)w.push('kalın mont ve atkı');else if(fmin<=12)w.push('mont ya da kalın ceket');else if(fmin<=18)w.push('hafif ceket ya da hırka');else if(fmin<=25)w.push('ince giysiler');else w.push('ince ve açık renk giysiler');
+ if(pop>=50||p>=1)w.push('şemsiye ve su geçirmez ayakkabı');if(g>=50)w.push('rüzgarlık');
+ return `${DN(di,W)} hissedilen sıcaklık ${r0(fmin)}°${r0(fmin)!==r0(fmax)?` ile ${r0(fmax)}° arasında`:''}. Öneri: ${w.join(', ')}.`}
+function aUmb(di,W){if(W)return aRainWin(di,W);const d=days()[di];if(!d)return NODAY;return d.pop>=50||d.p>=1?`Evet, ${dNm(di)} şemsiye al. Yağış ihtimali %${d.pop}.`+(di===0?' '+aRainStart():' '+aRainDay(di)):`Gerek yok gibi. ${cap(dNm(di))} yağış ihtimali %${d.pop}.`}
+// ---- intent engine
+const RAINY=/yagmur|yagis|yagar|yagacak|yagiyor|yagmiyor|saganak|cisenti|islan|islak|yagisli/;
+function intent(F,di,W){const D=di==null?0:di;if(D<0)return NODAY;
+ if(/\bkar\b|\bkarli|kar yag|kar var|kar gel/.test(F)){if(W||di!=null){const d=days()[D];if(!d)return NODAY;const x=d.sn>=0.3?`Evet, ${dNm(D)} ${f1(d.sn)} cm kar bekleniyor.`:`Hayır, ${dNm(D)} kar beklenmiyor.`;return W?x+' '+aRainWin(D,W):x}return aSnow()}
+ if(/ruzgar|firtina|lodos|poyraz|esiyor|esecek|vapur|deniz/.test(F)){let x=aWind(D,W);const dd=days()[D]&&dir8(days()[D].dir||0);if(/lodos/.test(F))x=(['G','GB'].includes(dd)?'Evet, lodos bekleniyor. ':'Hayır, lodos beklenmiyor. ')+x;else if(/poyraz/.test(F))x=(['K','KD'].includes(dd)?'Evet, poyraz bekleniyor. ':'Hayır, poyraz beklenmiyor. ')+x;if(/vapur|deniz/.test(F))x+=` ${days()[D].gu>=50?'Vapur seferleri aksayabilir, yola çıkmadan kontrol et.':'Deniz ulaşımı için sorun görünmüyor.'}`;return x}
+ if(/\bdon\b|\bdon olur|ayaz|buzlanma|\bbuz\b|\bbuz tut/.test(F))return aFrost(D);
+ if(/\buv\b|gunes kremi/.test(F))return aUV(D);
+ if(/dog(ar|umu|uyor|acak)|bat(ar|imi|iyor|acak)|hava karar|gun isigi|aksam olur/.test(F))return aSunTimes(D);
+ if(/hava kalitesi|kirlilik|hava kirli|\baqi\b|toz/.test(F))return aAqi();
+ if(/\bnem/.test(F))return aHum(D);
+ if(/\bsis|\bpus|gorus/.test(F))return aFog(D);
+ if(/camasir/.test(F))return aLaundry(D);
+ if(/araba|arac|yikat|yikamak|yikanir/.test(F))return aCar();
+ if(/kosu|kosabilir|kosmak|yuruyus|yurumek|bisiklet|piknik|mangal|disari|gezi|gezmek|spor|mac |futbol|plaj|balik/.test(F)){const what=/kosu|kos/.test(F)?'koşu':/yuru/.test(F)?'yürüyüş':/bisiklet/.test(F)?'bisiklet':/piknik|mangal/.test(F)?'piknik':/balik/.test(F)?'balık tutmak':'dışarı çıkmak';return aAct(D,W,what)}
+ if(/semsiye/.test(F))return aUmb(D,W);
+ if(RAINY.test(F)){if(W)return aRainWin(D,W);
+  if(/dur|bit|din|kesil|gecer|ne kadar surer/.test(F))return D>0?aRainDay(D):aRainStop();
+  if(D>0)return aRainDay(D);const nr=/yagiyor|hala|su an|simdi/.test(F)&&!rainSpan().now?'Şu an yağmıyor. ':'';if(/basla|kacta|ne zaman|gel|mi\b|mu\b|var|yagiyor/.test(F))return nr+aRainStart();
+  const d=days()[0];return `Bugün yağış ihtimali %${d.pop}${d.p>=0.1?`, toplam ${f1(d.p)} mm`:''}. `+aRainStart()}
+ if(/gunes|gunesli|acacak|acar mi|acik mi|acik olacak|bulut|kapali|aydinlik|kasvetli/.test(F))return aSky(D,W);
+ if(/giy|mont|kaban|ceket|usu|bere|eldiven|atki|kalin|ince/.test(F))return aWearX(D,W);
+ if(/en sicak|en soguk|en yagisli|en cok yagis|en ruzgarli/.test(F))return aExt(F);
+ if(/hafta ?sonu/.test(F))return aWeekend();
+ if(/bu hafta|onumuzdeki gunler|hafta boyu|haftalik|5 gun|bes gun|6 gun|alti gun/.test(F))return aWeek();
+ if(/derece|sicaklik|sicak mi|soguk mu|sicak olacak|soguk olacak|kac derece|isinacak|serin/.test(F))return aTemp(D,W);
+ if(W)return aHourW(D,W);
+ if(/nasil|hava|durum|tahmin/.test(F)||di!=null)return aDay(D);
+ return null}
+function answerX(q){if(!st.data)return 'Veriler henüz yüklenmedi, birazdan tekrar dene.';
+ const F=fold(canon(q)).replace(/['’]/g,"'");
+ const g=parseWin(F,parseDay(F)),gDi=g.di;
+ const parts=F.split(/\s+ve\s+|\s*[,;?]+\s*|\s+ayrica\s+|\s+bir de\s+|\s+peki\s+/).map(x=>x.trim()).filter(x=>x.length>1);
+ const out=[];for(const p of (parts.length?parts:[F])){const pdi=parseDay(p),pw=parseWin(p,pdi);const di=pw.W&&pw.di!=null?pw.di:(pdi!=null?pdi:gDi),W=pw.W||(pdi==null?g.W:null);const a=intent(p,di,W);if(a&&!out.includes(a))out.push(a)}
+ if(!out.length){const a=intent(F,g.di,g.W);if(a)out.push(a)}
+ return out.length?out.join('<br><br>'):null}
+const UNK='hava.unk';const unkL=()=>{try{return JSON.parse(localStorage.getItem(UNK)||'[]')}catch(_){return []}};
+function unkShow(){const L=unkL();$('unk').hidden=!L.length;$('unkn').textContent=L.length;$('unkl').innerHTML=L.map(x=>`<li>${esc(x)}</li>`).join('')}
+function unkAdd(q){const L=unkL().filter(x=>x!==q);L.unshift(q);try{localStorage.setItem(UNK,JSON.stringify(L.slice(0,50)))}catch(_){}unkShow()}
+const FALLBACK='Bunu anlayamadım, soruyu listeye kaydettim. Şunları sorabilirsin: yağmur ne zaman başlar ya da biter, belli bir gün ve saatte hava, sıcaklık, rüzgar, kar, güneş, nem, sis, UV, hava kalitesi, gün doğumu, ne giymeli, koşu ya da piknik için uygun mu, çamaşır kurur mu, araba ne zaman yıkanır, en sıcak gün, bu hafta, hafta sonu. Soruya İstanbul ilçesi, semt ya da şehir adı ekleyebilirsin.';
+const answer=q=>answerX(q)||FALLBACK;
 const QC={};
 const at=(u,c)=>u.replace(/latitude=[^&]+&longitude=[^&]+/,`latitude=${c[1]}&longitude=${c[2]}`);
 async function ilceData(c){const k=c[0],e=QC[k];if(e&&Date.now()-e.at<36e5)return e;
- const [d,det]=await Promise.all([fetch(at(url(0),c)).then(r=>r.json()),fetch(at(durl(0),c)).then(r=>r.json()).catch(()=>null)]);if(d.error)throw 0;norm(d);
- return QC[k]={at:Date.now(),d,det}}
+ const [d,det,aq]=await Promise.all([fetch(at(url(0),c)).then(r=>r.json()),fetch(at(durl(0),c)).then(r=>r.json()).catch(()=>null),fetch(at(aurl(0),c)).then(r=>r.json()).catch(()=>null)]);if(d.error)throw 0;norm(d);
+ return QC[k]={at:Date.now(),d,det,aq}}
 let qn=0;
-const ask=async q=>{q=(q||'').trim();if(!q)return;const my=++qn;const il=findIlce(q);
- if(!il){$('qaa').innerHTML=answer(q);return}
- $('qaa').textContent=il[0]+' için veriler alınıyor…';
- let e;try{e=await ilceData(il)}catch(_){if(my===qn)$('qaa').textContent=il[0]+' için veri alınamadı, internet bağlantını kontrol et.';return}
- if(my!==qn)return;
- const K='q:'+il[0],sc=st.city,sd=st.data,sday=st.day;let out;
- try{store[K]={d:e.d,det:e.det};st.city=K;st.data=e.d;out=answer(q)}finally{delete store[K];st.city=sc;st.data=sd;st.day=sday}
- $('qaa').innerHTML=`<b>${esc(il[0])}:</b> `+out};
+const ask=async q=>{q=(q||'').trim();if(!q)return;const my=++qn;const il=findIlce(q);let out,pre='';
+ if(!il)out=answerX(q);
+ else{$('qaa').textContent=il[0]+' için veriler alınıyor…';
+  let e;try{e=await ilceData(il)}catch(_){if(my===qn)$('qaa').textContent=il[0]+' için veri alınamadı, internet bağlantını kontrol et.';return}
+  if(my!==qn)return;
+  const K='q:'+il[0],sc=st.city,sd=st.data,sday=st.day;
+  try{store[K]={d:e.d,det:e.det,aq:e.aq};st.city=K;st.data=e.d;out=answerX(q)}finally{delete store[K];st.city=sc;st.data=sd;st.day=sday}
+  pre=`<b>${esc(il[0])}:</b> `}
+ if(out==null){unkAdd(q);$('qaa').innerHTML=FALLBACK;return}
+ $('qaa').innerHTML=pre+out};
+$('unkc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(unkL().join('\n'));$('unkc').textContent='Kopyalandı'}catch(_){$('unkc').textContent='Kopyalanamadı'}setTimeout(()=>$('unkc').textContent='Listeyi Kopyala',2000)});
+$('unkx').addEventListener('click',()=>{try{localStorage.removeItem(UNK)}catch(_){}unkShow()});
+unkShow();
+
 $('qaf').addEventListener('submit',e=>{e.preventDefault();ask($('qai').value);$('qai').blur()});
 $('qas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('qai').value='';ask(QS[[...$('qas').children].indexOf(b)])});
 window.__ask=answer;window.__askI=async q=>{await ask(q);return $('qaa').innerHTML};
