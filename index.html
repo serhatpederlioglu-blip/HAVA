@@ -489,7 +489,17 @@ function aWear(i){const d=days()[i];const f=d.fn,w=[];
 function aWeekend(){const ds=days(),we=ds.filter(d=>{const g=d.t.getDay();return g===6||g===0});if(!we.length)return 'Hafta sonu henüz 6 günlük tahminin dışında.';
  return we.map(d=>`${d.gf}: ${d.wx.toLocaleLowerCase('tr-TR')}, ${r0(d.tn)}° / ${r0(d.tx)}°, yağış ihtimali %${d.pop}.`).join(' ')}
 function aSnow(){const ds=days().filter(d=>d.sn>=0.3);if(!ds.length)return 'Önümüzdeki 6 günde kar beklenmiyor.';return 'Kar beklenen günler: '+ds.map(d=>`${d.gf} (${f1(d.sn)} cm)`).join(', ')+'.'}
-function aWind(i){const d=days()[i];return `${i?'Yarın':'Bugün'} rüzgar ${dir8(d.dir||0)} yönünden, hamleler ${r0(d.gu)} km/s'ye kadar. ${d.gu>=70?'Fırtına seviyesinde, dikkatli ol.':d.gu>=40?'Sert esiyor.':'Normal seviyede.'}`}
+function aWind(i,W){const d=days()[i];if(!d)return 'Bu gün için tahmin yok. Uygulama 6 günü gösteriyor.';const hh=st.data.hourly,T=hh.time||[],day=st.data.daily.time[i];
+ const pd=x=>String(x).padStart(2,'0'),base=new Date(day+'T00:00:00'),at=h=>{const t=new Date(base);t.setHours(h);return `${t.getFullYear()}-${pd(t.getMonth()+1)}-${pd(t.getDate())}T${pd(t.getHours())}:00`};
+ const A=W?at(W.a):day+'T00:00',B=W?at(W.b):at(24);
+ const ks=T.map((t,k)=>[t,k]).filter(([t])=>t>=A&&t<B).map(x=>x[1]),hv=(v,k)=>wv(M.map(m=>{const x=hh[v+'_'+m[0]];return x?x[k]:null}));
+ const sp=ks.map(k=>hv('wind_speed_10m',k)).filter(v=>v!=null),gs=ks.map(k=>hv('wind_gusts_10m',k)).filter(v=>v!=null);
+ if(!sp.length)return 'Bu zaman için rüzgar verisi yok.';
+ const avg=sp.reduce((a,b)=>a+b,0)/sp.length,mx=Math.max(...sp),gmax=Math.max(...gs),gk=ks[gs.indexOf(gmax)],gt=gk!=null?T[gk].slice(11,16):'';
+ const DIR={K:'kuzey',KD:'kuzeydoğu',D:'doğu',GD:'güneydoğu',G:'güney',GB:'güneybatı',B:'batı',KB:'kuzeybatı'}[dir8(d.dir||0)];
+ const lvl=avg<12?'hafif':avg<20?'orta':avg<29?'orta kuvvette':avg<39?'kuvvetli':avg<50?'çok kuvvetli':'fırtına';
+ const nm=(i===0?'Bugün':i===1?`Yarın (${d.gf})`:d.gf)+(W?' '+W.nm:'');
+ return `${nm} rüzgar ${DIR} yönünden esiyor.<br>Ortalama hız: <b>${r0(avg)} km/s</b> (${lvl}), en yüksek ${r0(mx)} km/s.<br>Hamle: <b>${r0(gmax)} km/s</b>${gt?`, en sert saat ${gt} civarında`:''}. ${gmax>=70?'Fırtına seviyesinde, dikkatli ol.':gmax>=40?'Hamleler sert.':'Hamleler normal seviyede.'}`}
 
 const PARTS=[[/öğleden sonra/,'öğleden sonra',14,18],[/sabah/,'sabah',6,11],[/öğle/,'öğle',11,14],[/akşam/,'akşam',18,22],[/gece/,'gece',22,30],[/gündüz/,'gündüz',7,18]];
 function winOf(s){const h=s.match(/saat\s*(\d{1,2})(?:[:.](\d{2}))?/);if(h){const x=Math.min(23,+h[1]);return {nm:`saat ${String(x).padStart(2,'0')}:00 civarında`,a:x,b:x+1}}
@@ -515,7 +525,7 @@ function answer(q){if(!st.data)return 'Veriler henüz yüklenmedi, birazdan tekr
  if(gi>=0){const k=days().findIndex(d=>d.t.getDay()===gi);if(k>=0)di=k}
  if(/(^|\s)kar(\s|$|ı|l)/.test(s))return aSnow();
  const rainy=/yağmur|yağış|sağanak|çisenti/.test(s);
- const W=winOf(s);if(W&&W.nm==='gece'&&di===0){const h=+nowIst().slice(11,13);if(h<6){W.a=h;W.b=6}}if((rainy||/şemsiye/.test(s))&&W)return aRainWin(di,W);
+ const W=winOf(s);if(W&&W.nm==='gece'&&di===0){const h=+nowIst().slice(11,13);if(h<6){W.a=h;W.b=6}}if(/rüzgar|fırtına|lodos|poyraz|esiyor|esecek/.test(s)){let x=aWind(di,W);const dd=days()[di]&&dir8(days()[di].dir||0);if(/lodos/.test(s))x=(['G','GB'].includes(dd)?'Evet, lodos bekleniyor. ':'Hayır, lodos beklenmiyor. ')+x;else if(/poyraz/.test(s))x=(['K','KD'].includes(dd)?'Evet, poyraz bekleniyor. ':'Hayır, poyraz beklenmiyor. ')+x;return x}if((rainy||/şemsiye/.test(s))&&W)return aRainWin(di,W);
  if(rainy&&di>0&&/dur|bit|din|kesil|geç|başla|kaçta|ne zaman|saat|gel|yağacak mı|var mı/.test(s))return aRainDay(di);
  if(rainy&&/dur|bit|din|kesil|geç/.test(s))return aRainStop();
  if(rainy&&/başla|kaçta|ne zaman|gel|yağacak mı|var mı/.test(s)&&di===0)return aRainStart();
@@ -524,7 +534,7 @@ function answer(q){if(!st.data)return 'Veriler henüz yüklenmedi, birazdan tekr
  if(/hafta ?sonu/.test(s))return aWeekend();
  const hm2=s.match(/saat\s*(\d{1,2})/);if(hm2){const h=Math.min(23,+hm2[1]);return aHour(h,h,di)}
  const parts=[[/sabah/,7,10],[/öğle/,12,14],[/akşam/,18,21],[/gece/,22,23]];for(const [re,a,b] of parts)if(re.test(s))return aHour(a,b,di);
- if(/rüzgar|fırtına|lodos|poyraz|esiyor/.test(s))return aWind(Math.min(di,1));
+
  if(rainy){const d=days()[di];return `${di===0?'Bugün':di===1?'Yarın':d.gf} yağış ihtimali %${d.pop}${d.p>=0.1?`, toplam ${f1(d.p)} mm`:''}.`+(di===0?' '+aRainStart():'')}
  if(/nasıl|hava|derece|sıcak|soğuk/.test(s)||di)return aDay(di);
  return 'Bunu anlayamadım. Yağmurun başlama ya da bitme saati, belli bir saatte hava, yarın, hafta sonu, kar, rüzgar ya da ne giymen gerektiğini sorabilirsin. Soruna İstanbul ilçesi de ekleyebilirsin.'}
