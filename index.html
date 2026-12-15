@@ -672,6 +672,17 @@ function whereQ(q){const F=fold(canon(q));if(!/nerede|nereler|neresi|nereye|hang
  return {tr:/turkiye|ulke|iller|\bil\b|sehir|yurt/.test(F),snow:/\bkar\b|karli/.test(F),soon:/birazdan|saatlerde|saat icinde|sonra|bugun|aksam|gece/.test(F)&&!/su an|simdi|anlik/.test(F)}}
 const WC=c=>c>=95?'gök gürültülü sağanak':c>=85?'kar sağanağı':c>=80?'sağanak':c>=71&&c<=77?'kar':c>=66&&c<=67?'donan yağmur':c>=61?'yağmur':c>=51?'çisenti':'';
 const WQ={};
+
+async function radarHits(L,z){const m=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'}).then(r=>r.json());const fr=m.radar&&m.radar.past&&m.radar.past[m.radar.past.length-1];if(!fr)throw 0;
+ const n=2**z,R=z>=7?3:2,pts=L.map(([nm,lat,lon])=>{const yr=lat*Math.PI/180;return {nm,gx:Math.floor((lon+180)/360*n*256),gy:Math.floor((1-Math.log(Math.tan(yr)+1/Math.cos(yr))/Math.PI)/2*n*256)}});
+ const need=new Set();pts.forEach(p=>{for(const dx of [-R,R])for(const dy of [-R,R])need.add(((p.gx+dx)>>8)+'/'+((p.gy+dy)>>8))});
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const cx=cv.getContext('2d',{willReadFrequently:true});const TD={};
+ await Promise.all([...need].map(k=>new Promise((ok,no)=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{TD[k]=img;ok()};img.onerror=()=>{TD[k]=null;ok()};img.src=`${m.host}${fr.path}/256/${z}/${k}/2/0_1.png`})));
+ const DD={};for(const k of Object.keys(TD)){if(!TD[k])continue;cx.clearRect(0,0,256,256);cx.drawImage(TD[k],0,0);DD[k]=cx.getImageData(0,0,256,256).data}
+ if(!Object.keys(DD).length)throw 0;const hits=[];
+ for(const p of pts){let c=0,t=0,hv=0;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const X=p.gx+dx,Y=p.gy+dy,D=DD[(X>>8)+'/'+(Y>>8)];if(!D)continue;t++;const i=((Y&255)*256+(X&255))*4;if(D[i+3]>40){c++;if(D[i]>D[i+2]+30)hv++}}
+  if(c)hits.push([p.nm,c/Math.max(t,1),hv/c])}
+ hits.sort((a,b)=>b[1]-a[1]);return {time:fr.time,hits}}
 async function aWhere(o){const L=o.tr?IL81:IST39,k=o.tr?'tr':'ist',e=WQ[k];let J;
  if(e&&Date.now()-e.at<6e5)J=e.J;else{const u=`https://api.open-meteo.com/v1/forecast?latitude=${L.map(x=>x[1]).join(',')}&longitude=${L.map(x=>x[2]).join(',')}&timezone=Europe/Istanbul&current=precipitation,snowfall,weather_code&hourly=precipitation,snowfall&forecast_hours=4`;
   const r=await fetch(u);J=await r.json();if(!Array.isArray(J))J=[J];if(J[0]&&J[0].error)throw 0;WQ[k]={at:Date.now(),J}}
@@ -683,10 +694,15 @@ async function aWhere(o){const L=o.tr?IL81:IST39,k=o.tr?'tr':'ist',e=WQ[k];let J
  now.sort((a,b)=>b[2]-a[2]);soon.sort((a,b)=>b[1]-a[1]);
  const lvl=x=>x>=1?'kuvvetli':x>=0.3?'orta':'hafif';const what=o.snow?'kar':'yağış';
  const lst=a=>a.map(x=>`${x[0]} (${lvl(x[2]*4)} ${x[1]})`).join(', ');
+ let rad=null;try{rad=await radarHits(L,o.tr?6:7)}catch(_){}
+ if(rad){const rt=new Date(rad.time*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});const hs=rad.hits;
+  let out=hs.length?`Radara göre şu an ${where} yağış görülen ${o.tr?'iller':'ilçeler'} (${hs.length}): ${hs.slice(0,o.tr?30:39).map(x=>`${x[0]} (${x[2]>=0.3?'kuvvetli':x[1]>=0.5?'geniş alanda':'yer yer'})`).join(', ')}${hs.length>30&&o.tr?` ve ${hs.length-30} il daha`:''}.`:`Radara göre şu an ${where} ${o.tr?'il':'ilçe'} merkezlerinde yağış görünmüyor.`;
+  const sn=soon.filter(x=>!hs.some(h=>h[0]===x[0]));if(sn.length)out+=`<br>Önümüzdeki 3 saatte ${what} beklenen diğer ${o.tr?'iller':'ilçeler'}: ${sn.slice(0,o.tr?20:39).map(x=>`${x[0]} (${f1(o.snow?x[2]:x[1])} ${o.snow?'cm':'mm'})`).join(', ')}.`;
+  return out+`<small>Radar görüntüsü saat ${rt}. ${o.tr?'İl':'İlçe'} merkezinin yaklaşık 3 km çevresine bakıldı. Radar kar ile yağmuru ayırt etmiyor; 3 saatlik beklenti model tahminidir.</small>`}
  let out=now.length?`Şu an ${where} ${what} görülen ${o.tr?'iller':'ilçeler'} (${now.length}): ${lst(o.tr?now.slice(0,25):now)}${o.tr&&now.length>25?` ve ${now.length-25} il daha`:''}.`:`Şu an ${where} ${what} görünmüyor.`;
  if(soon.length&&(o.soon||!now.length||soon.length))out+=`<br>Önümüzdeki 3 saatte ${what} beklenen ${o.tr?'iller':'ilçeler'}: ${soon.slice(0,o.tr?20:39).map(x=>`${x[0]} (${f1(o.snow?x[2]:x[1])} ${o.snow?'cm':'mm'})`).join(', ')}.`;
  else if(!now.length)out+=` Önümüzdeki 3 saatte de beklenmiyor.`;
- return out+`<small>${tm?`Saat ${tm} itibarıyla, `:''}${o.tr?'il merkezleri':'ilçe merkezleri'} için kısa vadeli model verisine göre. Radar ölçümü değil; anlık görüntü için aşağıdaki radara bak.</small>`}
+ return out+`<small>${tm?`Saat ${tm} itibarıyla, `:''}${o.tr?'il merkezleri':'ilçe merkezleri'} için kısa vadeli model verisine göre. Radar verisi alınamadığı için model kullanıldı; anlık görüntü için aşağıdaki radara bak.</small>`}
 let qn=0;
 const ask=async q=>{q=(q||'').trim();if(!q)return;const my=++qn;const wq=whereQ(q);
  if(wq){$('qaa').textContent=(wq.tr?'Türkiye':'İstanbul')+' için yağış verileri alınıyor…';let o;try{o=await aWhere(wq)}catch(_){o='Yağış verileri alınamadı, internet bağlantını kontrol et.'}if(my===qn)$('qaa').innerHTML=o;return}
