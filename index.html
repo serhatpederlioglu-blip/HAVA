@@ -537,10 +537,10 @@ const PL=('Adalar 40.876 29.091|Arnavutköy 41.185 28.740|Ataşehir 40.983 29.12
  +'|İstanbul 41.01 28.98|Ankara 39.93 32.86|İzmir 38.42 27.14|Bursa 40.19 29.06|Antalya 36.89 30.71|Trabzon 41.00 39.72|Eskişehir 39.78 30.52|Erzurum 39.90 41.27|Kocaeli 40.77 29.92|İzmit 40.77 29.92|Sakarya 40.78 30.40|Tekirdağ 40.98 27.51|Edirne 41.68 26.56|Kırklareli 41.73 27.22|Çanakkale 40.15 26.41|Balıkesir 39.65 27.88|Yalova 40.65 29.27|Bolu 40.74 31.61|Düzce 40.84 31.16|Zonguldak 41.45 31.79|Samsun 41.29 36.33|Ordu 40.98 37.88|Rize 41.02 40.52|Konya 37.87 32.49|Kayseri 38.73 35.48|Adana 37.00 35.32|Mersin 36.81 34.64|Gaziantep 37.07 37.38|Diyarbakır 37.91 40.24|Van 38.49 43.38|Malatya 38.35 38.31|Denizli 37.78 29.09|Muğla 37.22 28.36|Bodrum 37.03 27.43|Marmaris 36.85 28.27|Fethiye 36.62 29.12|Alanya 36.54 32.00|Kuşadası 37.86 27.26|Çeşme 38.32 26.30|Ayvalık 39.32 26.69|Uludağ 40.10 29.12|Kartepe 40.68 30.03|Sapanca 40.69 30.27|Abant 40.61 31.28|Kapadokya 38.64 34.83|Nevşehir 38.62 34.71|Sivas 39.75 37.02|Kars 40.60 43.10|Hatay 36.20 36.16|Manisa 38.61 27.43|Aydın 37.84 27.85|Afyon 38.76 30.54|Kütahya 39.42 29.98|Isparta 37.76 30.55|Karabük 41.20 32.62|Kastamonu 41.38 33.78|Sinop 42.03 35.15|Amasya 40.65 35.83|Tokat 40.31 36.55|Çorum 40.55 34.95|Giresun 40.91 38.39|Artvin 41.18 41.82'
 ).split('|').map(x=>{const p=x.split(' '),b=+p.pop(),a=+p.pop();return [p.join(' '),a,b]});
 const SUF='(?:da|de|ta|te|dan|den|tan|ten|in|un|nin|nun|nın|nün|e|a|ye|ya|deki|daki|teki|taki)?';
-let PLT=null;const findIlce=q=>{const f=' '+fold(q).replace(/[^a-z0-9]+/g,' ')+' ',toks=f.trim().split(' ');let best=null,bs=-1,bt=null;
+let PLT=null;const PSTOP=/^(bura|burada|burda|burasi|orada|orda|surada|konum|konumum|konumumda|konumda|bulundugum|evde|evim|nerede|nereye|sonra|bugun|yarin)$/;const findIlce=q=>{const f=' '+fold(q).replace(/[^a-z0-9]+/g,' ')+' ',toks=f.trim().split(' ');let best=null,bs=-1,bt=null;
  for(const c of PL){const k=fold(c[0]);let sc=-1;
   let tk=null;const mx=f.match(new RegExp(' ('+k+SUF+') '));if(mx){sc=100+k.length;tk=mx[1]}
-  else if(!k.includes(' ')&&k.length>=5){const tol=k.length>=8?2:1;for(const t of toks){if(t[0]!==k[0]||t.length<k.length-1)continue;for(const L of [k.length-1,k.length,k.length+1]){if(L>t.length)continue;if(lev(t.slice(0,L),k)<=tol&&new RegExp('^'+SUF+'$').test(t.slice(L))&&!LEXWF.some(w=>t.startsWith(w))){if(k.length>sc){sc=k.length;tk=t}break}}}}
+  else if(!k.includes(' ')&&k.length>=5){const tol=k.length>=8?2:1;for(const t of toks){if(PSTOP.test(t))continue;if(t[0]!==k[0]||t.length<k.length-1)continue;for(const L of [k.length-1,k.length,k.length+1]){if(L>t.length)continue;if(lev(t.slice(0,L),k)<=tol&&new RegExp('^'+SUF+'$').test(t.slice(L))&&!LEXWF.some(w=>t.startsWith(w))){if(k.length>sc){sc=k.length;tk=t}break}}}}
   if(sc>bs){bs=sc;best=c;bt=tk}}
  PLT=bs>=0?bt:null;return bs>=0?best:null};
 // ---- parsing day and time window
@@ -704,7 +704,8 @@ async function aWhere(o){const L=o.tr?IL81:IST39,k=o.tr?'tr':'ist',e=WQ[k];let J
  else if(!now.length)out+=` Önümüzdeki 3 saatte de beklenmiyor.`;
  return out+`<small>${tm?`Saat ${tm} itibarıyla, `:''}${o.tr?'il merkezleri':'ilçe merkezleri'} için kısa vadeli model verisine göre. Radar verisi alınamadığı için model kullanıldı; anlık görüntü için aşağıdaki radara bak.</small>`}
 let qn=0;
-const ask=async q=>{q=(q||'').trim();if(!q)return;const my=++qn;const wq=whereQ(q);
+const ask=async q=>{try{await ask0(q)}catch(err){$('qaa').innerHTML='Bu soruyu cevaplarken bir hata oluştu. Lütfen ekran görüntüsünü gönder.<small>'+esc(String(err&&err.message||err).slice(0,120))+'</small>';unkAdd('[hata] '+q)}};
+const ask0=async q=>{q=(q||'').trim();if(!q)return;const my=++qn;const wq=whereQ(q);
  if(wq){$('qaa').textContent=(wq.tr?'Türkiye':'İstanbul')+' için yağış verileri alınıyor…';let o;try{o=await aWhere(wq)}catch(_){o='Yağış verileri alınamadı, internet bağlantını kontrol et.'}if(my===qn)$('qaa').innerHTML=o;return}
  const il=findIlce(q);let out,pre='';
  if(!il)out=answerX(q);
@@ -716,6 +717,10 @@ const ask=async q=>{q=(q||'').trim();if(!q)return;const my=++qn;const wq=whereQ(
   try{store[K]={d:e.d,det:e.det,aq:e.aq};st.city=K;st.data=e.d;out=answerX(qs)}finally{delete store[K];st.city=sc;st.data=sd;st.day=sday}
   pre=`<b>${esc(il[0])}:</b> `}
  if(out==null){unkAdd(q);$('qaa').innerHTML=FALLBACK;return}
+ {const F=fold(q),dd=parseDay(F);if(RAINY.test(F)&&(dd==null||dd===0)&&!/\bkar\b/.test(F)){const c=il||CITIES[st.city];if(c&&c[1]!=null){try{const rh=await radarHits([[c[0],c[1],c[2]]],7);if(my!==qn)return;const h=rh.hits[0];const rt=new Date(rh.time*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
+  const yer=il?`${il[0]} merkezinde`:'bulunduğun yerde',yak=il?`${il[0]} çevresinde`:'yakın çevrende';
+  if(h)out=`<b>Radar (${rt}):</b> Şu an ${h[1]>=0.5?yer:yak} yağış görünüyor${h[2]>=0.3?', yer yer kuvvetli':''}.<br><b>Tahmin modeli:</b> `+out;
+  else out+=`<small>Radar (${rt}): şu an ${yer} yağış görünmüyor.</small>`}catch(_){}}}}
  $('qaa').innerHTML=pre+out};
 $('unkc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(unkL().join('\n'));$('unkc').textContent='Kopyalandı'}catch(_){$('unkc').textContent='Kopyalanamadı'}setTimeout(()=>$('unkc').textContent='Listeyi Kopyala',2000)});
 $('unkx').addEventListener('click',()=>{try{localStorage.removeItem(UNK)}catch(_){}unkShow()});
