@@ -436,7 +436,7 @@ const ro=new ResizeObserver(draw);ro.observe($('ch'));
 let c0=LOC;try{const v=localStorage.getItem('hava.city');if(v!=null&&!isNaN(+v))c0=+v}catch(e){}
 st.city=c0;fillCities();setCity(c0);if(c0===LOC)locate();
 {
-const QS=['Yağmur kaçta başlar?','Yağmur ne zaman durur?','Yarın hava nasıl?','Ne giymeliyim?','Bu akşam hava nasıl?','Hafta sonu nasıl?','Yarın koşuya çıkabilir miyim?','Kadıköy\'de yarın sabah yağmur var mı?'];
+const QS=['Yağmur kaçta başlar?','Yağmur ne zaman durur?','Yarın hava nasıl?','Ne giymeliyim?','Bu akşam hava nasıl?','Hafta sonu nasıl?','Yarın koşuya çıkabilir miyim?','İstanbul\'da şu an nerede yağmur var?'];
 $('qas').innerHTML=QS.map(q=>`<button type="button">${q}</button>`).join('');
 const nowIst=()=>new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).replace(' ','T').slice(0,16);
 const hm=t=>t.slice(11,16);
@@ -664,8 +664,33 @@ const at=(u,c)=>u.replace(/latitude=[^&]+&longitude=[^&]+/,`latitude=${c[1]}&lon
 async function ilceData(c){const k=c[0],e=QC[k];if(e&&Date.now()-e.at<36e5)return e;
  const [d,det,aq]=await Promise.all([fetch(at(url(0),c)).then(r=>r.json()),fetch(at(durl(0),c)).then(r=>r.json()).catch(()=>null),fetch(at(aurl(0),c)).then(r=>r.json()).catch(()=>null)]);if(d.error)throw 0;norm(d);
  return QC[k]={at:Date.now(),d,det,aq}}
+
+const IL81='Adana 37.00 35.32|Adıyaman 37.76 38.28|Afyonkarahisar 38.76 30.54|Ağrı 39.72 43.05|Amasya 40.65 35.83|Ankara 39.93 32.86|Antalya 36.89 30.71|Artvin 41.18 41.82|Aydın 37.84 27.85|Balıkesir 39.65 27.88|Bilecik 40.14 29.98|Bingöl 38.88 40.50|Bitlis 38.40 42.11|Bolu 40.74 31.61|Burdur 37.72 30.29|Bursa 40.19 29.06|Çanakkale 40.15 26.41|Çankırı 40.60 33.62|Çorum 40.55 34.95|Denizli 37.78 29.09|Diyarbakır 37.91 40.24|Edirne 41.68 26.56|Elazığ 38.67 39.22|Erzincan 39.75 39.49|Erzurum 39.90 41.27|Eskişehir 39.78 30.52|Gaziantep 37.07 37.38|Giresun 40.91 38.39|Gümüşhane 40.46 39.48|Hakkari 37.57 43.74|Hatay 36.20 36.16|Isparta 37.76 30.55|Mersin 36.81 34.64|İstanbul 41.01 28.98|İzmir 38.42 27.14|Kars 40.60 43.10|Kastamonu 41.38 33.78|Kayseri 38.73 35.48|Kırklareli 41.73 27.22|Kırşehir 39.15 34.16|Kocaeli 40.77 29.92|Konya 37.87 32.49|Kütahya 39.42 29.98|Malatya 38.35 38.31|Manisa 38.61 27.43|Kahramanmaraş 37.58 36.94|Mardin 37.31 40.74|Muğla 37.22 28.36|Muş 38.75 41.51|Nevşehir 38.62 34.71|Niğde 37.97 34.68|Ordu 40.98 37.88|Rize 41.02 40.52|Sakarya 40.78 30.40|Samsun 41.29 36.33|Siirt 37.93 41.94|Sinop 42.03 35.15|Sivas 39.75 37.02|Tekirdağ 40.98 27.51|Tokat 40.31 36.55|Trabzon 41.00 39.72|Tunceli 39.11 39.55|Şanlıurfa 37.16 38.80|Uşak 38.68 29.41|Van 38.49 43.38|Yozgat 39.82 34.81|Zonguldak 41.45 31.79|Aksaray 38.37 34.03|Bayburt 40.26 40.23|Karaman 37.18 33.22|Kırıkkale 39.85 33.51|Batman 37.89 41.13|Şırnak 37.52 42.46|Bartın 41.63 32.34|Ardahan 41.11 42.70|Iğdır 39.92 44.05|Yalova 40.65 29.27|Karabük 41.20 32.62|Kilis 36.72 37.12|Osmaniye 37.07 36.25|Düzce 40.84 31.16'.split('|').map(x=>{const p=x.split(' '),b=+p.pop(),a=+p.pop();return [p.join(' '),a,b]});
+const IST39=PL.slice(0,PL.findIndex(x=>x[0]==='Moda')).filter(x=>x[0]!=='Eyüp');
+function whereQ(q){const F=fold(canon(q));if(!/nerede|nereler|neresi|nereye|hangi (il|ilce|sehir|bolge|yer|semt)|bolgeler|alanlar|yerler|iller|ilceler/.test(F))return null;
+ if(!/yag|kar|saganak|cisenti|islak|firtina|dolu/.test(F))return null;
+ return {tr:/turkiye|ulke|iller|\bil\b|sehir|yurt/.test(F),snow:/\bkar\b|karli/.test(F),soon:/birazdan|saatlerde|saat icinde|sonra|bugun|aksam|gece/.test(F)&&!/su an|simdi|anlik/.test(F)}}
+const WC=c=>c>=95?'gök gürültülü sağanak':c>=85?'kar sağanağı':c>=80?'sağanak':c>=71&&c<=77?'kar':c>=66&&c<=67?'donan yağmur':c>=61?'yağmur':c>=51?'çisenti':'';
+const WQ={};
+async function aWhere(o){const L=o.tr?IL81:IST39,k=o.tr?'tr':'ist',e=WQ[k];let J;
+ if(e&&Date.now()-e.at<6e5)J=e.J;else{const u=`https://api.open-meteo.com/v1/forecast?latitude=${L.map(x=>x[1]).join(',')}&longitude=${L.map(x=>x[2]).join(',')}&timezone=Europe/Istanbul&current=precipitation,snowfall,weather_code&hourly=precipitation,snowfall&forecast_hours=4`;
+  const r=await fetch(u);J=await r.json();if(!Array.isArray(J))J=[J];if(J[0]&&J[0].error)throw 0;WQ[k]={at:Date.now(),J}}
+ const tm=(J[0]&&J[0].current&&J[0].current.time||'').slice(11,16);const where=o.tr?'Türkiye\'de':'İstanbul\'da';
+ const now=[],soon=[];J.forEach((j,i)=>{const c=j.current||{},nm=L[i][0];const wc=c.weather_code||0,pr=c.precipitation||0,sn=c.snowfall||0;
+  const wet=(wc>=51&&pr>0)||pr>=0.1||sn>0;if(wet&&(!o.snow||sn>0||(wc>=71&&wc<=77)||wc>=85&&wc<=86))now.push([nm,sn>0&&wc<71?'karla karışık yağmur':WC(wc)||(sn>0?'kar':'yağmur'),pr]);
+  const h=j.hourly||{},nx=(h.precipitation||[]).slice(1,4).reduce((a,b)=>a+(b||0),0),nxs=(h.snowfall||[]).slice(1,4).reduce((a,b)=>a+(b||0),0);
+  if(!wet&&(o.snow?nxs>0:nx>=0.3))soon.push([nm,nx,nxs])});
+ now.sort((a,b)=>b[2]-a[2]);soon.sort((a,b)=>b[1]-a[1]);
+ const lvl=x=>x>=1?'kuvvetli':x>=0.3?'orta':'hafif';const what=o.snow?'kar':'yağış';
+ const lst=a=>a.map(x=>`${x[0]} (${lvl(x[2]*4)} ${x[1]})`).join(', ');
+ let out=now.length?`Şu an ${where} ${what} görülen ${o.tr?'iller':'ilçeler'} (${now.length}): ${lst(o.tr?now.slice(0,25):now)}${o.tr&&now.length>25?` ve ${now.length-25} il daha`:''}.`:`Şu an ${where} ${what} görünmüyor.`;
+ if(soon.length&&(o.soon||!now.length||soon.length))out+=`<br>Önümüzdeki 3 saatte ${what} beklenen ${o.tr?'iller':'ilçeler'}: ${soon.slice(0,o.tr?20:39).map(x=>`${x[0]} (${f1(o.snow?x[2]:x[1])} ${o.snow?'cm':'mm'})`).join(', ')}.`;
+ else if(!now.length)out+=` Önümüzdeki 3 saatte de beklenmiyor.`;
+ return out+`<small>${tm?`Saat ${tm} itibarıyla, `:''}${o.tr?'il merkezleri':'ilçe merkezleri'} için kısa vadeli model verisine göre. Radar ölçümü değil; anlık görüntü için aşağıdaki radara bak.</small>`}
 let qn=0;
-const ask=async q=>{q=(q||'').trim();if(!q)return;const my=++qn;const il=findIlce(q);let out,pre='';
+const ask=async q=>{q=(q||'').trim();if(!q)return;const my=++qn;const wq=whereQ(q);
+ if(wq){$('qaa').textContent=(wq.tr?'Türkiye':'İstanbul')+' için yağış verileri alınıyor…';let o;try{o=await aWhere(wq)}catch(_){o='Yağış verileri alınamadı, internet bağlantını kontrol et.'}if(my===qn)$('qaa').innerHTML=o;return}
+ const il=findIlce(q);let out,pre='';
  if(!il)out=answerX(q);
  else{$('qaa').textContent=il[0]+' için veriler alınıyor…';
   let e;try{e=await ilceData(il)}catch(_){if(my===qn)$('qaa').textContent=il[0]+' için veri alınamadı, internet bağlantını kontrol et.';return}
@@ -681,7 +706,7 @@ unkShow();
 
 $('qaf').addEventListener('submit',e=>{e.preventDefault();ask($('qai').value);$('qai').blur()});
 $('qas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('qai').value='';ask(QS[[...$('qas').children].indexOf(b)])});
-window.__ask=answer;window.__askI=async q=>{await ask(q);return $('qaa').innerHTML};
+window.__ask=answer;window.__where=q=>{const o=whereQ(q);return o?aWhere(o):null};window.__askI=async q=>{await ask(q);return $('qaa').innerHTML};
 }
 {
 let map=null,frames=[],lays=[],cur=0,timer=null,host='';
