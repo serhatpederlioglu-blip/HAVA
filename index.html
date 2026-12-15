@@ -60,7 +60,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th:first-child,td:first-child{text-align:left}
 thead th{font-weight:600;color:var(--mute);font-size:13px}
 td.e{color:var(--acc);font-weight:600}
-.note{color:var(--mute);font-size:14px}#map{height:360px;border-radius:12px;z-index:0}.leaflet-control-attribution{font-size:9px!important;opacity:.7}.rc{display:flex;gap:12px;align-items:center;margin-top:12px}#rplay{width:44px;height:44px;padding:0;border-radius:50%;flex:none;font-size:16px}.rc input{flex:1;height:44px;accent-color:var(--sea)}.rc span{font-weight:600;min-width:4.5em;text-align:right}@media(max-width:600px){#map{height:300px}}.pp{margin:-4px 0 10px}.pl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute)}.pl b{font-size:20px;color:var(--sea)}.pb{height:6px;background:var(--line);border-radius:3px;margin-top:3px}.pb i{display:block;height:100%;background:var(--sea);border-radius:3px}.xr{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.xr:last-child{border:0}.xr b{display:block}.xr .ic{width:44px;height:44px}
+.note{color:var(--mute);font-size:14px}.mapw{position:relative}.rfs{position:absolute;top:10px;right:10px;z-index:500;width:44px;height:44px;min-height:44px;padding:0;border-radius:10px;background:#fff;color:#173a57;box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}.rdr.fs{position:fixed;inset:0;z-index:2000;border-radius:0;margin:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}.rdr.fs .mapw{flex:1}.rdr.fs #map{height:100%!important;border-radius:10px}body.nofs{overflow:hidden}#map{height:360px;border-radius:12px;z-index:0}.leaflet-control-attribution{font-size:9px!important;opacity:.7}.rc{display:flex;gap:12px;align-items:center;margin-top:12px}#rplay{width:44px;height:44px;padding:0;border-radius:50%;flex:none;font-size:16px}.rc input{flex:1;height:44px;accent-color:var(--sea)}.rc span{font-weight:600;min-width:4.5em;text-align:right}@media(max-width:600px){#map{height:300px}}.pp{margin:-4px 0 10px}.pl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute)}.pl b{font-size:20px;color:var(--sea)}.pb{height:6px;background:var(--line);border-radius:3px;margin-top:3px}.pb i{display:block;height:100%;background:var(--sea);border-radius:3px}.xr{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.xr:last-child{border:0}.xr b{display:block}.xr .ic{width:44px;height:44px}
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font:15px/1.55 Archivo,system-ui,sans-serif;margin:8px 0 0}
 dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -166,7 +166,7 @@ header #sub{font-size:15px}
 <h2>Detaylar</h2>
 <div class="dg" id="dg"></div>
 <h2>Radar</h2>
-<div class="panel"><div id="map"></div>
+<div class="panel rdr" id="rdr"><div class="mapw"><div id="map"></div><button type="button" class="rfs" id="rfs" aria-label="Tam ekran"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <div class="rc"><button id="rplay" aria-label="Oynat">▶</button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar zamanı"><span id="rtime">–</span></div>
 <p class="note" id="rnow" style="margin:8px 0 0;font-size:13px"></p></div>
 <div hidden><details class="mc" id="mc"><summary>Modelleri karşılaştır</summary>
@@ -752,6 +752,12 @@ function stop(){clearInterval(timer);timer=null;$('rplay').textContent='▶';$('
 $('rplay').addEventListener('click',()=>{if(timer){stop();return}if(!frames.length)return;$('rplay').textContent='❚❚';$('rplay').setAttribute('aria-label','Durdur');let i=cur>=frames.length-1?0:cur;showF(i);timer=setInterval(()=>{i++;if(i>=frames.length){i=frames.length-1;showF(i);stop();return}showF(i)},700)});
 $('rslide').addEventListener('input',e=>{stop();showF(+e.target.value)});
 window.__radar=radar;radar();
+const FS='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',XS='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+function setFs(on){const w=$('rdr');w.classList.toggle('fs',on);document.body.classList.toggle('nofs',on);$('rfs').innerHTML=on?XS:FS;$('rfs').setAttribute('aria-label',on?'Kapat':'Tam ekran');
+ if(map){on?map.dragging.enable():(L.Browser.mobile&&map.dragging.disable());on?map.scrollWheelZoom.enable():map.scrollWheelZoom.disable();setTimeout(()=>map.invalidateSize(),60)}
+ if(on)history.pushState({rfs:1},'');}
+$('rfs').addEventListener('click',()=>{if($('rdr').classList.contains('fs'))history.back();else setFs(true)});
+window.addEventListener('popstate',()=>{if($('rdr').classList.contains('fs'))setFs(false)});
 $('city').addEventListener('change',()=>radar());
 $('refresh').addEventListener('click',()=>radar());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)radar()});
