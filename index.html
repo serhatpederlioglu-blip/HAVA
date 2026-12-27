@@ -563,7 +563,7 @@ function aRainWin(di,W){const day=st.data.daily.time[di];if(!day)return 'Bu gün
 const fold=x=>x.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'}[c]));
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 // weather words (fuzzy targets) and protected everyday words (exact only)
-const LEXW='yağmur yağış yağacak yağar yağıyor yağmıyor sağanak çisenti şemsiye rüzgar rüzgarlı fırtına lodos poyraz sabah öğle öğleden akşam gece yarın bugün öbür hafta sonu sıcaklık derece soğuk sıcak giymeliyim giyeyim giyinmeli mont kaban ceket hava nasıl saat başlar başlayacak durur duracak biter bitecek dinecek kesilecek ıslanır güneş güneşli bulut bulutlu kapalı açacak sisli nemli ayaz buzlanma koşu yürüyüş bisiklet piknik çamaşır araba yıkamak vapur deniz doğar doğumu batar batımı kalitesi kirlilik şimdi birazdan dakika kaçta zaman pazartesi salı çarşamba perşembe cuma cumartesi pazar ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık'.split(' ');
+const LEXW='yılbaşı yılbaşında noel ramazan kurban bayram bayramı bayramında bayramda arife arefe arifesi kandil kandili kadir sevgililer anneler babalar öğretmenler cumhuriyet zafer gençlik çocuk işçi emek demokrasi nevruz hıdrellez aşure miraç regaip berat mevlid cadılar yağmur yağış yağacak yağar yağıyor yağmıyor sağanak çisenti şemsiye rüzgar rüzgarlı fırtına lodos poyraz sabah öğle öğleden akşam gece yarın bugün öbür hafta sonu sıcaklık derece soğuk sıcak giymeliyim giyeyim giyinmeli mont kaban ceket hava nasıl saat başlar başlayacak durur duracak biter bitecek dinecek kesilecek ıslanır güneş güneşli bulut bulutlu kapalı açacak sisli nemli ayaz buzlanma koşu yürüyüş bisiklet piknik çamaşır araba yıkamak vapur deniz doğar doğumu batar batımı kalitesi kirlilik şimdi birazdan dakika kaçta zaman pazartesi salı çarşamba perşembe cuma cumartesi pazar ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık'.split(' ');
 const LEXP='aksar aksama aksak aydınlık hala soru bakar kalır sanki sonra yarım durum durumu güney gene olur olacak olacakmı için kadar var yok nerede neden bence kesin kartal maltepe'.split(' ');
 const LEXWF=LEXW.map(fold),LEXPF=LEXP.map(fold);
 function canon(q){return q.toLocaleLowerCase('tr-TR').split(/(\s+)/).map(tok=>{const m=tok.match(/^([^a-z0-9çğıöşüâîû]*)([a-z0-9çğıöşüâîû]+)(.*)$/);if(!m)return tok;const [,pre,w,post]=m,f=fold(w);
@@ -587,7 +587,57 @@ let PLT=null;const PSTOP=/^(bura|burada|burda|burasi|orada|orda|surada|konum|kon
 // ---- parsing day and time window
 const GF=['pazar','pazartesi','sali','carsamba','persembe','cuma','cumartesi'];
 const AYF=['ocak','subat','mart','nisan','mayis','haziran','temmuz','agustos','eylul','ekim','kasim','aralik'];
+
+const HOLX=[
+ [/yilbasi (gecesi|aksami)|yeni yil (gecesi|aksami)|yilbasi gecesi/,'Yılbaşı Gecesi',y=>[[y,12,31]],'gece'],
+ [/yilbas|yeni yil/,'Yılbaşı',y=>[[y,1,1]]],
+ [/sevgililer/,'Sevgililer Günü',y=>[[y,2,14]]],
+ [/kadinlar gun|dunya kadin/,'Dünya Kadınlar Günü',y=>[[y,3,8]]],
+ [/nevruz/,'Nevruz',y=>[[y,3,21]]],
+ [/cocuk bayram|23 nisan/,'23 Nisan Ulusal Egemenlik Ve Çocuk Bayramı',y=>[[y,4,23]]],
+ [/isci bayram|emek ve dayanisma|1 mayis/,'1 Mayıs Emek Ve Dayanışma Günü',y=>[[y,5,1]]],
+ [/hidrellez/,'Hıdrellez',y=>[[y,5,6]]],
+ [/genclik (ve spor )?bayram|19 mayis/,'19 Mayıs Gençlik Ve Spor Bayramı',y=>[[y,5,19]]],
+ [/anneler gun/,'Anneler Günü',y=>[nthSun(y,5,2)]],
+ [/babalar gun/,'Babalar Günü',y=>[nthSun(y,6,3)]],
+ [/demokrasi|15 temmuz/,'15 Temmuz Demokrasi Ve Milli Birlik Günü',y=>[[y,7,15]]],
+ [/zafer bayram|30 agustos/,'30 Ağustos Zafer Bayramı',y=>[[y,8,30]]],
+ [/cumhuriyet bayram|29 ekim/,'29 Ekim Cumhuriyet Bayramı',y=>[[y,10,29]]],
+ [/cadilar/,'Cadılar Bayramı',y=>[[y,10,31]]],
+ [/10 kasim/,'10 Kasım',y=>[[y,11,10]]],
+ [/ogretmenler gun/,'Öğretmenler Günü',y=>[[y,11,24]]],
+ [/\bnoel/,'Noel',y=>[[y,12,25]]],
+ [/(ramazan|seker) bayram\w* (arife|arefe)|(arife|arefe)\w* (ramazan|seker)/,'Ramazan Bayramı Arifesi',y=>RLG.rA[y]],
+ [/kurban bayram\w* (arife|arefe)|(arife|arefe)\w* kurban/,'Kurban Bayramı Arifesi',y=>RLG.kA[y]],
+ [/(ramazan|seker) bayram/,'Ramazan Bayramı',y=>RLG.r[y]],
+ [/kurban bayram|\bkurban/,'Kurban Bayramı',y=>RLG.k[y]],
+ [/\b(arife|arefe)/,'Bayram Arifesi',y=>[...(RLG.rA[y]||[]),...(RLG.kA[y]||[])]],
+ [/\bbayram/,'Bayram',y=>[...(RLG.r[y]||[]),...(RLG.k[y]||[])]],
+ [/ramazan(in)? (baslangic|ilk gun)|ilk oruc|ramazan basl/,'Ramazanın İlk Günü',y=>RLG.rs[y]],
+ [/kadir gece/,'Kadir Gecesi',y=>RLG.kd[y],'gece'],
+ [/berat/,'Berat Kandili',y=>RLG.be[y],'gece'],
+ [/mirac/,'Miraç Kandili',y=>RLG.mi[y],'gece'],
+ [/regaip|regaib/,'Regaip Kandili',y=>RLG.re[y],'gece'],
+ [/mevlid|mevlit/,'Mevlid Kandili',y=>RLG.me[y],'gece'],
+ [/asure/,'Aşure Günü',y=>RLG.as[y]],
+ [/hicri yilbas/,'Hicri Yılbaşı',y=>RLG.hy[y]]];
+const RLG={r:{2027:[[2027,3,9]]},rA:{2027:[[2027,3,8]]},k:{2027:[[2027,5,16]]},kA:{2027:[[2027,5,15]]},rs:{2027:[[2027,2,8]]},kd:{2027:[[2027,3,5]]},be:{2027:[[2027,1,22]]},mi:{2027:[[2027,1,4],[2027,12,24]]},re:{2027:[[2027,12,2]]},me:{2027:[[2027,8,13]]},as:{2027:[[2027,6,15]]},hy:{2027:[[2027,6,6]]}};
+function nthSun(y,m,n){const d=new Date(Date.UTC(y,m-1,1));const f=(7-d.getUTCDay())%7;return [y,m,1+f+(n-1)*7]}
+const GNM=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],AYN=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function holMatch(F){
+ // yıl başına yakın yanlış eşleşme yok: "yilbasi" vs "yeni yil"
+ const t=nowIst().slice(0,10),Y=+t.slice(0,4);
+ for(const [re,nm,fn,part] of HOLX){if(!re.test(F))continue;
+  // "29 ekim" gibi tarih zaten anlaşılıyorsa ismi yine de kullan
+  let best=null;for(const y of [Y,Y+1]){for(const d of (fn(y)||[])){const ds=`${d[0]}-${String(d[1]).padStart(2,'0')}-${String(d[2]).padStart(2,'0')}`;if(ds>=t&&(!best||ds<best.ds))best={ds,d}}}
+  if(!best)return {nm,none:true};
+  const dt=new Date(Date.UTC(best.d[0],best.d[1]-1,best.d[2])),away=Math.round((dt-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5);
+  return {nm,ds:best.ds,away,part,lbl:`${best.d[2]} ${AYN[best.d[1]-1]}${best.d[0]!==Y?' '+best.d[0]:''} ${GNM[dt.getUTCDay()]}`}}
+ return null}
+function holMsg(h){if(h.none)return `${h.nm} için tarih bilgim yok. Tarihi yazarak sorabilirsin, örneğin "12 Mart'ta hava nasıl".`;
+ return `${h.nm} ${h.lbl} günü, ${h.away} gün sonra. Hava tahmini en fazla 6 gün için yapılabiliyor, o yüzden şimdiden söyleyemem.${h.away<=16?' 16 güne kadar aşırı hava olup olmadığını Menü > Uzun Vade Uyarıları\'nda görebilirsin.':' Yaklaştıkça tekrar sor.'}`}
 function parseDay(F){let di=null;
+ const hm=holMatch(F);if(hm){if(hm.none)return -1;const k=days().findIndex(d=>`${d.t.getFullYear()}-${String(d.t.getMonth()+1).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`===hm.ds);return k>=0?k:-1}
  const dm=F.match(/(\d{1,2})\s*(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)/);if(dm){const k=days().findIndex(d=>d.d===+dm[1]&&d.t.getMonth()===AYF.indexOf(dm[2]));di=k>=0?k:-1}
  if(di==null){let gi=-1,gl=0;GF.forEach((g,k)=>{if(new RegExp('\\b'+g).test(F)&&g.length>gl){gi=k;gl=g.length}});if(gi>=0){const k=days().findIndex(d=>d.t.getDay()===gi);di=k>=0?k:-1}}
  if(di==null){if(/\byarin/.test(F))di=1;else if(/obur gun|ertesi gun|yarindan sonra/.test(F))di=2;else if(/\bbugun|\bbu (sabah|aksam|gece|ogle)|\bsimdi|\bsu an/.test(F))di=0}
@@ -662,7 +712,7 @@ function aWearX(di,W){const d=days()[di];if(!d)return NODAY;let fmin=d.fn,fmax=d
 function aUmb(di,W){if(W)return aRainWin(di,W);const d=days()[di];if(!d)return NODAY;return d.pop>=50||d.p>=1?`Evet, ${dNm(di)} şemsiye al. Yağış ihtimali %${d.pop}.`+(di===0?' '+aRainStart():' '+aRainDay(di)):`Gerek yok gibi. ${cap(dNm(di))} yağış ihtimali %${d.pop}.`}
 // ---- intent engine
 const RAINY=/yagmur|yagis|yagar|yagacak|yagiyor|yagmiyor|saganak|cisenti|islan|islak|yagisli/;
-function intent(F,di,W){const D=di==null?0:di;if(D<0)return NODAY;
+function intent(F,di,W){const D=di==null?0:di;if(D<0){const h=holMatch(F);return h?holMsg(h):NODAY}
  if(/\bkar\b|\bkarli|kar yag|kar var|kar gel/.test(F)){if(W||di!=null){const d=days()[D];if(!d)return NODAY;const x=d.sn>=0.3?`Evet, ${dNm(D)} ${f1(d.sn)} cm kar bekleniyor.`:`Hayır, ${dNm(D)} kar beklenmiyor.`;return W?x+' '+aRainWin(D,W):x}return aSnow()}
  if(/ruzgar|firtina|lodos|poyraz|esiyor|esecek|vapur|deniz/.test(F)){let x=aWind(D,W);const dd=days()[D]&&dir8(days()[D].dir||0);if(/lodos/.test(F))x=(['G','GB'].includes(dd)?'Evet, lodos bekleniyor. ':'Hayır, lodos beklenmiyor. ')+x;else if(/poyraz/.test(F))x=(['K','KD'].includes(dd)?'Evet, poyraz bekleniyor. ':'Hayır, poyraz beklenmiyor. ')+x;if(/vapur|deniz/.test(F))x+=` ${days()[D].gu>=50?'Vapur seferleri aksayabilir, yola çıkmadan kontrol et.':'Deniz ulaşımı için sorun görünmüyor.'}`;return x}
  if(/\bdon\b|\bdon olur|ayaz|buzlanma|\bbuz\b|\bbuz tut/.test(F))return aFrost(D);
@@ -694,6 +744,8 @@ function answerX(q){if(!st.data)return 'Veriler henüz yüklenmedi, birazdan tek
  const parts=F.split(/\s+ve\s+|\s*[,;?]+\s*|\s+ayrica\s+|\s+bir de\s+|\s+peki\s+/).map(x=>x.trim()).filter(x=>x.length>1);
  const out=[];for(const p of (parts.length?parts:[F])){const pdi=parseDay(p),pw=parseWin(p,pdi);const di=pw.W&&pw.di!=null?pw.di:(pdi!=null?pdi:gDi),W=pw.W||(pdi==null?g.W:null);const a=intent(p,di,W);if(a&&!out.includes(a))out.push(a)}
  if(!out.length){const a=intent(F,g.di,g.W);if(a)out.push(a)}
+ const hm=holMatch(F);if(out.length&&hm&&!hm.none&&gDi>=0&&!out[0].startsWith(hm.nm))out[0]=`<b>${hm.nm} (${hm.lbl})</b>: `+out[0];
+ if(!out.length&&hm)out.push(hm.none||gDi<0?holMsg(hm):intent('hava nasil',gDi,null));
  return out.length?out.join('<br><br>'):null}
 const UNK='hava.unk';const unkL=()=>{try{return JSON.parse(localStorage.getItem(UNK)||'[]')}catch(_){return []}};
 function unkShow(){const L=unkL();$('unk').hidden=!L.length;$('unkn').textContent=L.length;$('unkl').innerHTML=L.map(x=>`<li>${esc(x)}</li>`).join('')}
