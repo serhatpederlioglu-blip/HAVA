@@ -474,7 +474,7 @@ $('mc').addEventListener('toggle',()=>draw());
 $('ctabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cv=b.dataset.c;cmp()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopyalandı'}catch(e){$('copy').textContent='Kopyalanamadı, metni seçip kopyala'}});
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
-let c0=LOC;try{const v=localStorage.getItem('hava.city');if(v!=null&&!isNaN(+v)&&CITIES[+v])c0=+v}catch(e){}
+let c0=LOC;
 st.city=c0;fillCities();setCity(c0);if(c0===LOC)locate();
 {
 const QS=['Yağmur kaçta başlar?','Yağmur ne zaman durur?','Yarın hava nasıl?','Ne giymeliyim?','Bu akşam hava nasıl?','Hafta sonu nasıl?','Yarın koşuya çıkabilir miyim?','İstanbul\'da şu an nerede yağmur var?'];
