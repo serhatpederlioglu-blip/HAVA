@@ -824,25 +824,27 @@ $('qas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 window.__ask=answer;window.__where=q=>{const o=whereQ(q);return o?aWhere(o):null};window.__askI=async q=>{await ask(q);return $('qaa').innerHTML};
 }
 {
-let map=null,frames=[],lays=[],cur=0,timer=null,host='';
+let map=null,frames=[],lays=[],cur=0,timer=null,host='',mk=null,rAt=0,terr=0,tok=0;
 const rt=t=>new Date(t*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
-function showF(i){if(!lays.length)return;lays.forEach((l,j)=>l.setOpacity(j===i?.75:0));cur=i;$('rslide').value=i;$('rtime').textContent=rt(frames[i].time)+(i===frames.length-1?' (son)':'')}
+function showF(i){if(!lays.length)return;if(!map.hasLayer(lays[i]))lays[i].addTo(map);lays.forEach((l,j)=>{if(map.hasLayer(l))l.setOpacity(j===i?.75:0)});cur=i;$('rslide').value=i;$('rtime').textContent=rt(frames[i].time)+(i===frames.length-1?' (son)':'')}
 async function radar(){
  if(typeof L==='undefined'){$('rnow').textContent='Radar haritası yüklenemedi (internet bağlantısını kontrol et).';return}
  const c=CITIES[st.city];
  if(!map){map=L.map('map',{zoomControl:true,attributionControl:true,scrollWheelZoom:false,dragging:true,tap:false}).setView([c[1],c[2]],7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:11,attribution:'© OpenStreetMap katkıcıları'}).addTo(map);
-  L.circleMarker([c[1],c[2]],{radius:5,color:'#173a57',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(map)}
- else map.setView([c[1],c[2]],map.getZoom());
+  mk=L.circleMarker([c[1],c[2]],{radius:5,color:'#173a57',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(map)}
+ else{map.setView([c[1],c[2]],map.getZoom());mk&&mk.setLatLng([c[1],c[2]])}
+ if(Date.now()-rAt<240000&&lays.length)return;
  try{const r=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'});const d=await r.json();
-  host=d.host;frames=(d.radar&&d.radar.past)||[];
+  if(!r.ok)throw 0;host=d.host;frames=(d.radar&&d.radar.past)||[];
   lays.forEach(l=>map.removeLayer(l));
-  lays=frames.map(f=>L.tileLayer(`${host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{opacity:0,maxNativeZoom:7,maxZoom:11,zIndex:5,attribution:'Radar © RainViewer'}).addTo(map));
+  rAt=Date.now();terr=0;tok=0;stop();
+  lays=frames.map(f=>{const l=L.tileLayer(`${host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`,{opacity:0,tileSize:512,zoomOffset:-1,maxNativeZoom:8,maxZoom:11,zIndex:5,attribution:'Radar © RainViewer'});l.on('tileerror',()=>{terr++;if(terr>=3&&!tok)$('rnow').textContent='Radar görüntüleri şu an yüklenemiyor (radar sunucusu yanıt vermiyor ya da çok fazla istek oldu). Biraz sonra tekrar aç.'});l.on('tileload',()=>{tok++});return l});
   $('rslide').max=Math.max(frames.length-1,0);showF(frames.length-1);
   $('rnow').textContent=frames.length?`Son radar görüntüsü: ${rt(frames[frames.length-1].time)}`:'Radar verisi şu an yok.'}
  catch(e){$('rnow').textContent='Radar verisi alınamadı.'}}
 function stop(){clearInterval(timer);timer=null;$('rplay').textContent='▶';$('rplay').setAttribute('aria-label','Oynat')}
-$('rplay').addEventListener('click',()=>{if(timer){stop();return}if(!frames.length)return;$('rplay').textContent='❚❚';$('rplay').setAttribute('aria-label','Durdur');let i=cur>=frames.length-1?0:cur;showF(i);timer=setInterval(()=>{i++;if(i>=frames.length){i=frames.length-1;showF(i);stop();return}showF(i)},700)});
+$('rplay').addEventListener('click',()=>{if(timer){stop();return}if(!frames.length)return;lays.forEach(l=>{if(!map.hasLayer(l))l.setOpacity(0).addTo(map)});$('rplay').textContent='❚❚';$('rplay').setAttribute('aria-label','Durdur');let i=cur>=frames.length-1?0:cur;showF(i);timer=setInterval(()=>{i++;if(i>=frames.length){i=frames.length-1;showF(i);stop();return}showF(i)},700)});
 $('rslide').addEventListener('input',e=>{stop();showF(+e.target.value)});
 window.__radar=radar;radar();
 const FS='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',XS='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
